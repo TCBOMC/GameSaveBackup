@@ -4,6 +4,7 @@ using System.IO;
 using GameSaveBackup.Models;
 using GameSaveBackup.Services;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 
 namespace GameSaveBackup;
 
@@ -12,10 +13,23 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        SetBackdrop();
         TaskList.ItemsSource = App.Instance.Config.Tasks;
         App.Instance.Config.Tasks.CollectionChanged += Tasks_CollectionChanged;
         UpdateEmptyState();
         SetWindowIcon();
+    }
+
+    private void SetBackdrop()
+    {
+        try
+        {
+            SystemBackdrop = new MicaBackdrop();
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Write("云母背景设置失败: " + ex.Message);
+        }
     }
 
     private void SetWindowIcon()
