@@ -1,0 +1,6 @@
+bin/
+obj/
+_runtime_test/
+.vs/
+*.user
+*.suo

@@ -1,0 +1,206 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using GameSaveBackup.Models;
+using GameSaveBackup.Services;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.Graphics;
+using Windows.Storage;
+using Windows.Storage.Pickers;
+using WinRT.Interop;
+
+namespace GameSaveBackup;
+
+public sealed partial class TaskEditorWindow : Window
+{
+    private readonly bool _editing;
+    private readonly BackupTask _task;
+    private readonly ObservableCollection<SourceFileEntry> _files = new ObservableCollection<SourceFileEntry>();
+    private string _iconPath;
+
+    public TaskEditorWindow(BackupTask task)
+    {
+        InitializeComponent();
+        _editing = task != null;
+        _task = task;
+
+        string title = _editing ? "编辑备份任务" : "新建备份任务";
+        Title = title;
+        TitleText.Text = title;
+        DeleteButton.Visibility = _editing ? Visibility.Visible : Visibility.Collapsed;
+        FileList.ItemsSource = _files;
+
+        AppWindow.Resize(new SizeInt32(620, 680));
+        CenterWindow();
+        SetWindowIcon();
+
+        if (_editing)
+        {
+            NameBox.Text = task.Name ?? string.Empty;
+            FolderBox.Text = task.BackupFolderPath ?? string.Empty;
+            _iconPath = task.IconPath;
+            if (!string.IsNullOrEmpty(_iconPath) && File.Exists(_iconPath)) IconPreview.Source = new BitmapImage(new Uri(_iconPath));
+            foreach (SourceFileEntry file in task.Files)
+            {
+                _files.Add(new SourceFileEntry { Path = file.Path, LastHash = file.LastHash });
+            }
+        }
+    }
+
+    private void SetWindowIcon()
+    {
+        try
+        {
+            AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico"));
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Write("编辑器图标设置失败: " + ex.Message);
+        }
+    }
+
+    private void CenterWindow()
+    {
+        DisplayArea area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary);
+        if (area == null) return;
+        int left = area.WorkArea.X + Math.Max(0, (area.WorkArea.Width - AppWindow.Size.Width) / 2);
+        int top = area.WorkArea.Y + Math.Max(0, (area.WorkArea.Height - AppWindow.Size.Height) / 2);
+        AppWindow.Move(new PointInt32(left, top));
+    }
+
+    private async void PickIcon_Click(object sender, RoutedEventArgs e)
+    {
+        FileOpenPicker picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.PicturesLibrary };
+        picker.FileTypeFilter.Add(".png");
+        picker.FileTypeFilter.Add(".jpg");
+        picker.FileTypeFilter.Add(".jpeg");
+        picker.FileTypeFilter.Add(".ico");
+        picker.FileTypeFilter.Add(".bmp");
+        InitializeWithWindow.Initialize(picker, new IntPtr(unchecked((long)AppWindow.Id.Value)));
+
+        StorageFile file = await picker.PickSingleFileAsync();
+        if (file == null) return;
+        try
+        {
+            string extension = Path.GetExtension(file.Path).ToLowerInvariant();
+            string target = Path.Combine(App.Instance.IconsDirectory, Guid.NewGuid().ToString("N") + extension);
+            File.Copy(file.Path, target, true);
+            _iconPath = target;
+            IconPreview.Source = new BitmapImage(new Uri(target));
+        }
+        catch (Exception ex)
+        {
+            await ShowMessage("图标复制失败", ex.Message);
+        }
+    }
+
+    private async void PickFolder_Click(object sender, RoutedEventArgs e)
+    {
+        FolderPicker picker = new FolderPicker { SuggestedStartLocation = PickerLocationId.ComputerFolder };
+        picker.FileTypeFilter.Add("*");
+        InitializeWithWindow.Initialize(picker, new IntPtr(unchecked((long)AppWindow.Id.Value)));
+
+        StorageFolder folder = await picker.PickSingleFolderAsync();
+        if (folder != null) FolderBox.Text = folder.Path;
+    }
+
+    private async void AddFiles_Click(object sender, RoutedEventArgs e)
+    {
+        FileOpenPicker picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.ComputerFolder };
+        picker.FileTypeFilter.Add("*");
+        InitializeWithWindow.Initialize(picker, new IntPtr(unchecked((long)AppWindow.Id.Value)));
+
+        IReadOnlyList<StorageFile> picked = await picker.PickMultipleFilesAsync();
+        foreach (StorageFile file in picked)
+        {
+            if (_files.Any(item => string.Equals(item.Path, file.Path, StringComparison.OrdinalIgnoreCase))) continue;
+            _files.Add(new SourceFileEntry { Path = file.Path });
+        }
+    }
+
+    private void RemoveFile_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is SourceFileEntry entry) _files.Remove(entry);
+    }
+
+    private async void Save_Click(object sender, RoutedEventArgs e)
+    {
+        string name = NameBox.Text.Trim();
+        string folder = FolderBox.Text.Trim();
+        if (string.IsNullOrEmpty(name))
+        {
+            await ShowMessage("提示", "请填写任务名称。");
+            return;
+        }
+        if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
+        {
+            await ShowMessage("提示", "请选择有效的备份文件夹。");
+            return;
+        }
+        if (_files.Count == 0)
+        {
+            await ShowMessage("提示", "请至少添加一个要备份的原文件。");
+            return;
+        }
+
+        BackupTask task = _editing ? _task : new BackupTask();
+        task.Name = name;
+        task.BackupFolderPath = folder;
+        task.IconPath = _iconPath;
+        task.RefreshIcon();
+
+        ObservableCollection<SourceFileEntry> files = new ObservableCollection<SourceFileEntry>();
+        foreach (SourceFileEntry file in _files)
+        {
+            string oldHash = _task?.Files.FirstOrDefault(item => string.Equals(item.Path, file.Path, StringComparison.OrdinalIgnoreCase))?.LastHash;
+            files.Add(new SourceFileEntry { Path = file.Path, LastHash = string.IsNullOrEmpty(file.LastHash) ? oldHash : file.LastHash });
+        }
+        task.Files = files;
+
+        if (!_editing) App.Instance.Config.Tasks.Add(task);
+        App.Instance.SaveConfig();
+        Close();
+    }
+
+    private async void Delete_Click(object sender, RoutedEventArgs e)
+    {
+        ContentDialog dialog = new ContentDialog
+        {
+            Title = "删除任务",
+            Content = "确定删除这个备份任务吗？已生成的备份文件不会被删除。",
+            PrimaryButtonText = "删除",
+            CloseButtonText = "取消",
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = Content.XamlRoot
+        };
+        ContentDialogResult result = await dialog.ShowAsync();
+        if (result != ContentDialogResult.Primary) return;
+
+        App.Instance.Config.Tasks.Remove(_task);
+        App.Instance.SaveConfig();
+        Close();
+    }
+
+    private void Cancel_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    private async Task ShowMessage(string title, string message)
+    {
+        ContentDialog dialog = new ContentDialog
+        {
+            Title = title,
+            Content = message,
+            CloseButtonText = "确定",
+            XamlRoot = Content.XamlRoot
+        };
+        await dialog.ShowAsync();
+    }
+}
