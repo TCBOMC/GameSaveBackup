@@ -9,6 +9,7 @@ using GameSaveBackup.Services;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Graphics;
 using Windows.Storage;
@@ -27,6 +28,7 @@ public sealed partial class TaskEditorWindow : Window
     public TaskEditorWindow(BackupTask task)
     {
         InitializeComponent();
+        SetBackdrop();
         _editing = task != null;
         _task = task;
 
@@ -50,6 +52,18 @@ public sealed partial class TaskEditorWindow : Window
             {
                 _files.Add(new SourceFileEntry { Path = file.Path, LastHash = file.LastHash });
             }
+        }
+    }
+
+    private void SetBackdrop()
+    {
+        try
+        {
+            SystemBackdrop = new MicaBackdrop();
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Write("编辑器云母背景设置失败: " + ex.Message);
         }
     }
 
