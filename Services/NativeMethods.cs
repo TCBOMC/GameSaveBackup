@@ -5,6 +5,8 @@ namespace GameSaveBackup.Services;
 
 internal static class NativeMethods
 {
+    internal const int GWLP_HWNDPARENT = -8;
+
     internal const int WM_NULL = 0x0000;
     internal const int WM_CLOSE = 0x0010;
     internal const int WM_GETMINMAXINFO = 0x0024;
@@ -113,4 +115,11 @@ internal static class NativeMethods
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW", SetLastError = true)]
+    internal static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool EnableWindow(IntPtr hWnd, bool bEnable);
 }

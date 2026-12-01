@@ -54,7 +54,13 @@ public partial class App : Application
 
     public void OpenEditor(BackupTask task)
     {
+        IntPtr homeHwnd = new IntPtr(unchecked((long)HomeWindow.AppWindow.Id.Value));
+        NativeMethods.EnableWindow(homeHwnd, false);
+
         TaskEditorWindow editor = new TaskEditorWindow(task);
+        IntPtr editorHwnd = new IntPtr(unchecked((long)editor.AppWindow.Id.Value));
+        NativeMethods.SetWindowLongPtr(editorHwnd, NativeMethods.GWLP_HWNDPARENT, homeHwnd);
+        editor.Closed += (_, _) => NativeMethods.EnableWindow(homeHwnd, true);
         editor.Activate();
     }
 
