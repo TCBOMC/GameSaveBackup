@@ -49,7 +49,6 @@ public class BackupTask : INotifyPropertyChanged
             if (_isEnabled == value) return;
             _isEnabled = value;
             OnPropertyChanged();
-            App.Instance?.SaveConfig();
         }
     }
 

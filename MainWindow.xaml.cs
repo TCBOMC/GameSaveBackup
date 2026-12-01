@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private uint _marqueePointerId = uint.MaxValue;
     private Windows.Foundation.Point _marqueeOrigin;
     private bool _marqueeAdditive;
+    private bool _closing;
 
     public MainWindow()
     {
@@ -63,10 +64,17 @@ public partial class MainWindow : Window
 
     private void MainWindow_Closed(object sender, WindowEventArgs args)
     {
-        if (!_subclassInstalled) return;
-        IntPtr hwnd = new IntPtr(unchecked((long)AppWindow.Id.Value));
-        NativeMethods.RemoveWindowSubclass(hwnd, _subclassProc, IntPtr.Zero);
-        _subclassInstalled = false;
+        if (_subclassInstalled)
+        {
+            IntPtr hwnd = new IntPtr(unchecked((long)AppWindow.Id.Value));
+            NativeMethods.RemoveWindowSubclass(hwnd, _subclassProc, IntPtr.Zero);
+            _subclassInstalled = false;
+        }
+        if (!_closing)
+        {
+            _closing = true;
+            App.Instance.ExitApp();
+        }
     }
 
     private void SetBackdrop()
@@ -326,7 +334,7 @@ public partial class MainWindow : Window
         var tasks = App.Instance.Config.Tasks;
         foreach (BackupTask task in selected) tasks.Remove(task);
         _anchorTask = null;
-        App.Instance.SaveConfig();
+        await App.Instance.SaveConfigAsync();
         UpdateSelectionButtons();
     }
 }

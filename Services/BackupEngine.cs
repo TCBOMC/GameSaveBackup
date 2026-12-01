@@ -12,13 +12,15 @@ public sealed class BackupEngine
 {
     private readonly AppConfig _config;
     private readonly ConfigStore _store;
+    private readonly object _sync;
     private Timer _timer;
     private int _running;
 
-    public BackupEngine(AppConfig config, ConfigStore store)
+    public BackupEngine(AppConfig config, ConfigStore store, object sync)
     {
         _config = config;
         _store = store;
+        _sync = sync;
     }
 
     public void Start()
@@ -38,13 +40,16 @@ public sealed class BackupEngine
         if (Interlocked.Exchange(ref _running, 1) != 0) return;
         try
         {
-            foreach (BackupTask task in _config.Tasks.ToArray())
+            lock (_sync)
             {
-                if (!task.IsEnabled) continue;
-                if (string.IsNullOrWhiteSpace(task.BackupFolderPath)) continue;
-                foreach (SourceFileEntry entry in task.Files.ToArray())
+                foreach (BackupTask task in _config.Tasks.ToArray())
                 {
-                    ProcessFile(task, entry);
+                    if (!task.IsEnabled) continue;
+                    if (string.IsNullOrWhiteSpace(task.BackupFolderPath)) continue;
+                    foreach (SourceFileEntry entry in task.Files.ToArray())
+                    {
+                        ProcessFile(task, entry);
+                    }
                 }
             }
         }

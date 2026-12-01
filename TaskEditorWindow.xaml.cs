@@ -212,7 +212,7 @@ public sealed partial class TaskEditorWindow : Window
         task.Files = files;
 
         if (!_editing) App.Instance.Config.Tasks.Add(task);
-        App.Instance.SaveConfig();
+        await App.Instance.SaveConfigAsync();
         Close();
     }
 
@@ -231,7 +231,7 @@ public sealed partial class TaskEditorWindow : Window
         if (result != ContentDialogResult.Primary) return;
 
         App.Instance.Config.Tasks.Remove(_task);
-        App.Instance.SaveConfig();
+        await App.Instance.SaveConfigAsync();
         Close();
     }
 

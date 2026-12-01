@@ -147,6 +147,6 @@ public sealed class TrayIconService
         var tasks = App.Instance.Config.Tasks;
         if (index < 0 || index >= tasks.Count) return;
         tasks[index].IsEnabled = !tasks[index].IsEnabled;
-        App.Instance.SaveConfig();
+        _ = App.Instance.SaveConfigAsync();
     }
 }

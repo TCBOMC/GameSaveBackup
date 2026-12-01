@@ -28,10 +28,6 @@ public class ConfigStore
         {
             string json = File.ReadAllText(_path);
             AppConfig config = JsonSerializer.Deserialize<AppConfig>(json, Options) ?? new AppConfig();
-            foreach (BackupTask task in config.Tasks)
-            {
-                task.RefreshIcon();
-            }
             return config;
         }
         catch (Exception ex)
