@@ -10,6 +10,7 @@
     <RootNamespace>GameSaveBackup</RootNamespace>
     <AssemblyName>GameSaveBackup</AssemblyName>
     <UseWinUI>true</UseWinUI>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <EnableMsixTooling>false</EnableMsixTooling>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <SelfContained>false</SelfContained>
