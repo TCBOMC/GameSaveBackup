@@ -22,6 +22,10 @@ public partial class MainWindow : Window
     private NativeMethods.SubclassProc _subclassProc;
     private bool _subclassInstalled;
     private BackupTask _anchorTask;
+    private bool _marqueeDragging;
+    private uint _marqueePointerId = uint.MaxValue;
+    private Windows.Foundation.Point _marqueeOrigin;
+    private bool _marqueeAdditive;
 
     public MainWindow()
     {
@@ -154,12 +158,118 @@ public partial class MainWindow : Window
         UpdateSelectionButtons();
     }
 
+    private void CardArea_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        AppLogger.Write($"框选诊断: PointerPressed device={e.Pointer.PointerDeviceType}, src={e.OriginalSource?.GetType().Name}, id={e.Pointer.PointerId}");
+        if (e.Pointer.PointerDeviceType != PointerDeviceType.Mouse) return;
+        if (e.OriginalSource is DependencyObject source && HasInteractiveAncestor(source)) { AppLogger.Write("框选诊断: 交互控件祖先，跳过"); return; }
+        var pressedPoint = e.GetCurrentPoint(CardArea);
+        if (!pressedPoint.Properties.IsLeftButtonPressed) { AppLogger.Write("框选诊断: 非左键，跳过"); return; }
+        _marqueePointerId = e.Pointer.PointerId;
+        _marqueeOrigin = pressedPoint.Position;
+        _marqueeDragging = false;
+        AppLogger.Write($"框选诊断: 记录起点 origin=({_marqueeOrigin.X:F0},{_marqueeOrigin.Y:F0})");
+    }
+
+    private void CardArea_PointerMoved(object sender, PointerRoutedEventArgs e)
+    {
+        if (e.Pointer.PointerId != _marqueePointerId) return;
+        var currentPoint = e.GetCurrentPoint(CardArea);
+        if (!currentPoint.Properties.IsLeftButtonPressed)
+        {
+            _marqueePointerId = uint.MaxValue;
+            _marqueeDragging = false;
+            SelectionCanvas.Visibility = Visibility.Collapsed;
+            return;
+        }
+        Windows.Foundation.Point current = currentPoint.Position;
+
+        if (!_marqueeDragging)
+        {
+            double dx0 = current.X - _marqueeOrigin.X;
+            double dy0 = current.Y - _marqueeOrigin.Y;
+            const double DragThresholdSquared = 12.0 * 12.0;
+            if (dx0 * dx0 + dy0 * dy0 < DragThresholdSquared) return;
+            AppLogger.Write($"框选诊断: 开始拖动 delta=({dx0:F0},{dy0:F0})");
+            _marqueeDragging = true;
+            _marqueeAdditive = IsKeyDown(VirtualKey.Control) || IsKeyDown(VirtualKey.Shift);
+            if (!_marqueeAdditive)
+            {
+                foreach (BackupTask item in App.Instance.Config.Tasks) item.IsSelected = false;
+                _anchorTask = null;
+            }
+            if (sender is UIElement captureTarget) captureTarget.CapturePointer(e.Pointer);
+            SelectionCanvas.Visibility = Visibility.Visible;
+        }
+
+        double left = Math.Min(_marqueeOrigin.X, current.X);
+        double top = Math.Min(_marqueeOrigin.Y, current.Y);
+        double width = Math.Abs(current.X - _marqueeOrigin.X);
+        double height = Math.Abs(current.Y - _marqueeOrigin.Y);
+        Canvas.SetLeft(SelectionBox, left);
+        Canvas.SetTop(SelectionBox, top);
+        SelectionBox.Width = width;
+        SelectionBox.Height = height;
+
+        Windows.Foundation.Rect selectionRect = new Windows.Foundation.Rect(left, top, width, height);
+        var tasks = App.Instance.Config.Tasks;
+        int hitCount = 0;
+        for (int i = 0; i < tasks.Count; i++)
+        {
+            if (TaskList.ContainerFromIndex(i) is not FrameworkElement container) continue;
+            FrameworkElement cardRoot = GetCardRoot(container);
+            Windows.Foundation.Rect cardRect = cardRoot.TransformToVisual(CardArea).TransformBounds(new Windows.Foundation.Rect(0, 0, cardRoot.ActualWidth, cardRoot.ActualHeight));
+            bool hit = RectsIntersect(selectionRect, cardRect);
+            if (hit) hitCount++;
+            if (i == 0) AppLogger.Write($"框选诊断: 框=({left:F0},{top:F0},{width:F0},{height:F0}) 卡片0=({cardRect.X:F0},{cardRect.Y:F0},{cardRect.Width:F0},{cardRect.Height:F0}) hit={hit}");
+            if (hit) tasks[i].IsSelected = true;
+            else if (!_marqueeAdditive) tasks[i].IsSelected = false;
+        }
+        AppLogger.Write($"框选诊断: 命中数={hitCount}");
+        UpdateSelectionButtons();
+    }
+
+    private void CardArea_PointerReleased(object sender, PointerRoutedEventArgs e)
+    {
+        if (e.Pointer.PointerId != _marqueePointerId) return;
+        if (_marqueeDragging)
+        {
+            SelectionCanvas.Visibility = Visibility.Collapsed;
+            if (sender is UIElement captureTarget) captureTarget.ReleasePointerCapture(e.Pointer);
+        }
+        _marqueeDragging = false;
+        _marqueePointerId = uint.MaxValue;
+    }
+
+    private static FrameworkElement GetCardRoot(FrameworkElement container)
+    {
+        return FindCardBorder(container) ?? container;
+    }
+
+    private static FrameworkElement FindCardBorder(DependencyObject node)
+    {
+        int count = VisualTreeHelper.GetChildrenCount(node);
+        for (int i = 0; i < count; i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(node, i);
+            if (child is Border border && border.DataContext is BackupTask) return border;
+            FrameworkElement found = FindCardBorder(child);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    private static bool RectsIntersect(Windows.Foundation.Rect a, Windows.Foundation.Rect b)
+    {
+        return a.X < b.X + b.Width && a.X + a.Width > b.X && a.Y < b.Y + b.Height && a.Y + a.Height > b.Y;
+    }
+
     private bool HasInteractiveAncestor(DependencyObject source)
     {
         DependencyObject current = source;
         while (current != null)
         {
-            if (current is ButtonBase || current is ToggleSwitch) return true;
+            if (current is ButtonBase || current is ToggleSwitch || current is ScrollBar || current is Thumb) return true;
             if (ReferenceEquals(current, TaskList)) return false;
             current = VisualTreeHelper.GetParent(current);
         }

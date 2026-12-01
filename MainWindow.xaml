@@ -33,8 +33,8 @@
             </Grid>
         </Border>
 
-        <ScrollViewer Grid.Row="1" Padding="32,24,16,32" VerticalScrollBarVisibility="Auto">
-            <Grid>
+        <ScrollViewer x:Name="CardScrollViewer" Grid.Row="1" Padding="32,24,16,32" VerticalScrollBarVisibility="Auto" Background="Transparent" PointerPressed="CardArea_PointerPressed" PointerMoved="CardArea_PointerMoved" PointerReleased="CardArea_PointerReleased" PointerCanceled="CardArea_PointerReleased">
+            <Grid x:Name="CardArea" Background="Transparent">
                 <TextBlock x:Name="EmptyHint" Text="还没有备份任务，点击右上角“新建任务”开始。" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
 
                 <ItemsControl x:Name="TaskList" Visibility="Collapsed">
@@ -84,6 +84,10 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <Canvas x:Name="SelectionCanvas" IsHitTestVisible="False" Visibility="Collapsed">
+                    <Border x:Name="SelectionBox" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" BorderThickness="1" Background="{ThemeResource AccentFillColorDefaultBrush}" Opacity="0.25" CornerRadius="2" />
+                </Canvas>
             </Grid>
         </ScrollViewer>
     </Grid>
