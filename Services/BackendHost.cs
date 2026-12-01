@@ -30,7 +30,8 @@ internal static class BackendHost
         ConfigStore store = new ConfigStore(Path.Combine(dataDirectory, "config.json"));
         AppConfig config = store.Load();
         object sync = new object();
-        BackupEngine engine = new BackupEngine(config, store, sync);
+        ConfigVersion version = new ConfigVersion();
+        BackupEngine engine = new BackupEngine(config, store, sync, version);
         ManualResetEventSlim fallbackExit = new ManualResetEventSlim(false);
         BackendTrayIconService tray = null;
         IpcServer ipc = null;
@@ -43,9 +44,9 @@ internal static class BackendHost
             fallbackExit.Set();
         };
 
-        tray = new BackendTrayIconService(() => config, id => ToggleTask(id, config, store, sync), OpenFrontend, exitBackend);
+        tray = new BackendTrayIconService(() => config, id => ToggleTask(id, config, store, sync, version), OpenFrontend, exitBackend);
         bool trayReady = tray.Initialize();
-        ipc = new IpcServer(request => HandleRequestAsync(request, config, store, sync, exitBackend));
+        ipc = new IpcServer(request => HandleRequestAsync(request, config, store, sync, version, exitBackend));
         ipc.Start();
         engine.Start();
 
@@ -64,16 +65,16 @@ internal static class BackendHost
         }
     }
 
-    private static Task<IpcProtocol.Response> HandleRequestAsync(IpcProtocol.Request request, AppConfig config, ConfigStore store, object sync, Action exitBackend)
+    private static Task<IpcProtocol.Response> HandleRequestAsync(IpcProtocol.Request request, AppConfig config, ConfigStore store, object sync, ConfigVersion version, Action exitBackend)
     {
         try
         {
             switch (request.Type)
             {
                 case IpcProtocol.Ping:
-                    return Task.FromResult(new IpcProtocol.Response { Ok = true });
+                    return Task.FromResult(new IpcProtocol.Response { Ok = true, ConfigVersion = version.Value });
                 case IpcProtocol.GetTasks:
-                    lock (sync) return Task.FromResult(new IpcProtocol.Response { Ok = true, Tasks = config.Tasks.ToList() });
+                    lock (sync) return Task.FromResult(new IpcProtocol.Response { Ok = true, Tasks = config.Tasks.ToList(), ConfigVersion = version.Value });
                 case IpcProtocol.SetTasks:
                     lock (sync)
                     {
@@ -84,11 +85,12 @@ internal static class BackendHost
                             config.Tasks.Add(task);
                         }
                         store.Save(config);
+                        version.Bump();
                     }
-                    return Task.FromResult(new IpcProtocol.Response { Ok = true });
+                    return Task.FromResult(new IpcProtocol.Response { Ok = true, ConfigVersion = version.Value });
                 case IpcProtocol.ToggleTask:
-                    ToggleTask(request.Id, config, store, sync);
-                    return Task.FromResult(new IpcProtocol.Response { Ok = true });
+                    ToggleTask(request.Id, config, store, sync, version);
+                    return Task.FromResult(new IpcProtocol.Response { Ok = true, ConfigVersion = version.Value });
                 case IpcProtocol.ExitBackend:
                     Task.Run(async () =>
                     {
@@ -107,7 +109,7 @@ internal static class BackendHost
         }
     }
 
-    private static void ToggleTask(string id, AppConfig config, ConfigStore store, object sync)
+    private static void ToggleTask(string id, AppConfig config, ConfigStore store, object sync, ConfigVersion version)
     {
         lock (sync)
         {
@@ -115,6 +117,7 @@ internal static class BackendHost
             if (task == null) return;
             task.IsEnabled = !task.IsEnabled;
             store.Save(config);
+            version.Bump();
         }
     }
 

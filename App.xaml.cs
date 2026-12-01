@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.IO;
@@ -26,13 +27,17 @@ public partial class App : Application
     private readonly DispatcherTimer _watchdog;
     private int _saveVersion;
     private int _pingFailures;
+    private int _knownConfigVersion = -1;
+    private int _pendingSaves;
+    private bool _applyingRemote;
     private bool _exiting;
 
-    public App(AppConfig config, IpcClient client)
+    public App(AppConfig config, IpcClient client, int configVersion)
     {
         Instance = this;
         Config = config;
         _client = client;
+        _knownConfigVersion = configVersion;
         DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameSaveBackup");
         IconsDirectory = Path.Combine(DataDirectory, "Icons");
         Directory.CreateDirectory(IconsDirectory);
@@ -80,10 +85,24 @@ public partial class App : Application
 
     private void Task_PropertyChanged(object sender, PropertyChangedEventArgs e)
     {
+        if (_applyingRemote) return;
         if (e.PropertyName == nameof(BackupTask.IsEnabled)) _ = SaveConfigAsync();
     }
 
     public async Task SaveConfigAsync()
+    {
+        Interlocked.Increment(ref _pendingSaves);
+        try
+        {
+            await SaveConfigCoreAsync();
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _pendingSaves);
+        }
+    }
+
+    private async Task SaveConfigCoreAsync()
     {
         int version = Interlocked.Increment(ref _saveVersion);
         await Task.Delay(150);
@@ -99,6 +118,7 @@ public partial class App : Application
             };
             IpcProtocol.Response response = await Task.Run(() => _client.Send(request));
             if (!response.Ok) AppLogger.Write("保存配置到后端失败: " + response.Error);
+            else _knownConfigVersion = response.ConfigVersion;
         }
         catch (Exception ex)
         {
@@ -114,10 +134,12 @@ public partial class App : Application
     {
         if (_exiting) return;
         bool alive = false;
+        int remoteVersion = _knownConfigVersion;
         try
         {
             IpcProtocol.Response response = await Task.Run(() => _client.Send(new IpcProtocol.Request { Type = IpcProtocol.Ping }));
             alive = response.Ok;
+            if (alive) remoteVersion = response.ConfigVersion;
         }
         catch (Exception ex)
         {
@@ -129,6 +151,95 @@ public partial class App : Application
         {
             AppLogger.Write("后端已退出，前端自动关闭");
             ExitApp();
+            return;
+        }
+        if (!alive || remoteVersion == _knownConfigVersion) return;
+        if (Volatile.Read(ref _pendingSaves) > 0) return;
+        await RefreshFromBackendAsync();
+    }
+
+    private async Task RefreshFromBackendAsync()
+    {
+        await _saveLock.WaitAsync();
+        try
+        {
+            if (_exiting) return;
+            IpcProtocol.Response response = await Task.Run(() => _client.Send(new IpcProtocol.Request { Type = IpcProtocol.GetTasks }));
+            if (!response.Ok)
+            {
+                AppLogger.Write("同步后端配置失败: " + response.Error);
+                return;
+            }
+            ApplyRemoteTasks(response.Tasks ?? new List<BackupTask>());
+            _knownConfigVersion = response.ConfigVersion;
+            AppLogger.Write("前端已同步后端配置变更，版本: " + response.ConfigVersion);
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Write("同步后端配置异常: " + ex.Message);
+        }
+        finally
+        {
+            _saveLock.Release();
+        }
+    }
+
+    private void ApplyRemoteTasks(List<BackupTask> remoteTasks)
+    {
+        var distinct = remoteTasks.GroupBy(task => task.Id, StringComparer.OrdinalIgnoreCase).Select(group => group.First()).ToList();
+        var remoteIds = new HashSet<string>(distinct.Select(task => task.Id), StringComparer.OrdinalIgnoreCase);
+        var local = Config.Tasks;
+        for (int i = local.Count - 1; i >= 0; i--)
+        {
+            if (!remoteIds.Contains(local[i].Id)) local.RemoveAt(i);
+        }
+
+        _applyingRemote = true;
+        try
+        {
+            foreach (BackupTask remote in distinct)
+            {
+                BackupTask target = local.FirstOrDefault(item => item.Id == remote.Id);
+                if (target == null)
+                {
+                    remote.RefreshIcon();
+                    local.Add(remote);
+                    continue;
+                }
+                SetIfChanged(target, remote);
+            }
+        }
+        finally
+        {
+            _applyingRemote = false;
+        }
+    }
+
+    private static void SetIfChanged(BackupTask target, BackupTask remote)
+    {
+        if (target.Name != remote.Name) target.Name = remote.Name;
+        if (target.IconPath != remote.IconPath)
+        {
+            target.IconPath = remote.IconPath;
+            target.RefreshIcon();
+        }
+        if (target.BackupFolderPath != remote.BackupFolderPath) target.BackupFolderPath = remote.BackupFolderPath;
+        if (target.IsEnabled != remote.IsEnabled) target.IsEnabled = remote.IsEnabled;
+        SyncFileEntries(target.Files, remote.Files);
+    }
+
+    private static void SyncFileEntries(ObservableCollection<SourceFileEntry> target, ObservableCollection<SourceFileEntry> remote)
+    {
+        var remotePaths = new HashSet<string>(remote.Select(item => item.Path), StringComparer.OrdinalIgnoreCase);
+        for (int i = target.Count - 1; i >= 0; i--)
+        {
+            if (!remotePaths.Contains(target[i].Path)) target.RemoveAt(i);
+        }
+        foreach (SourceFileEntry entry in remote)
+        {
+            SourceFileEntry existing = target.FirstOrDefault(item => string.Equals(item.Path, entry.Path, StringComparison.OrdinalIgnoreCase));
+            if (existing == null) target.Add(new SourceFileEntry { Path = entry.Path, LastHash = entry.LastHash });
+            else if (existing.LastHash != entry.LastHash) existing.LastHash = entry.LastHash;
         }
     }
 

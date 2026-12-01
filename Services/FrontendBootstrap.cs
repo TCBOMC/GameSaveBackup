@@ -8,7 +8,7 @@ namespace GameSaveBackup.Services;
 
 internal static class FrontendBootstrap
 {
-    public static AppConfig Connect(out IpcClient client)
+    public static AppConfig Connect(out IpcClient client, out int configVersion)
     {
         client = new IpcClient();
         try
@@ -45,6 +45,7 @@ internal static class FrontendBootstrap
 
         AppConfig config = new AppConfig();
         foreach (BackupTask task in response.Tasks ?? new List<BackupTask>()) config.Tasks.Add(task);
+        configVersion = response.ConfigVersion;
         return config;
     }
 

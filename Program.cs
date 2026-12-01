@@ -27,22 +27,24 @@ public static class AppEntry
 
         AppConfig config;
         IpcClient client;
+        int configVersion;
         try
         {
-            config = FrontendBootstrap.Connect(out client);
+            config = FrontendBootstrap.Connect(out client, out configVersion);
         }
         catch (Exception ex)
         {
             AppLogger.Write("连接后端失败，以空任务列表启动前端: " + ex.Message);
             config = new AppConfig();
             client = new IpcClient();
+            configVersion = -1;
         }
 
         Application.Start(_ =>
         {
             DispatcherQueue queue = DispatcherQueue.GetForCurrentThread();
             SynchronizationContext.SetSynchronizationContext(new DispatcherQueueSynchronizationContext(queue));
-            new App(config, client);
+            new App(config, client, configVersion);
         });
     }
 }

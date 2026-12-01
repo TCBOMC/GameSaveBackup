@@ -13,14 +13,16 @@ public sealed class BackupEngine
     private readonly AppConfig _config;
     private readonly ConfigStore _store;
     private readonly object _sync;
+    private readonly ConfigVersion _version;
     private Timer _timer;
     private int _running;
 
-    public BackupEngine(AppConfig config, ConfigStore store, object sync)
+    public BackupEngine(AppConfig config, ConfigStore store, object sync, ConfigVersion version)
     {
         _config = config;
         _store = store;
         _sync = sync;
+        _version = version;
     }
 
     public void Start()
@@ -93,6 +95,7 @@ public sealed class BackupEngine
             File.Copy(entry.Path, target, false);
             entry.LastHash = hash;
             _store.Save(_config);
+            _version.Bump();
             AppLogger.Write("已备份 [" + task.Name + "] " + entry.Path + " -> " + target);
         }
         catch (Exception ex)

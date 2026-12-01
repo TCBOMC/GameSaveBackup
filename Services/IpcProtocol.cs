@@ -31,5 +31,6 @@ public static class IpcProtocol
         public bool Ok { get; set; }
         public string Error { get; set; }
         public List<BackupTask> Tasks { get; set; }
+        public int ConfigVersion { get; set; }
     }
 }
