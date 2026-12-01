@@ -52,7 +52,7 @@ public sealed partial class TaskEditorWindow : Window
             NameBox.Text = task.Name ?? string.Empty;
             FolderBox.Text = task.BackupFolderPath ?? string.Empty;
             _iconPath = task.IconPath;
-            if (!string.IsNullOrEmpty(_iconPath) && File.Exists(_iconPath)) IconPreview.Source = new BitmapImage(new Uri(_iconPath));
+            if (!string.IsNullOrEmpty(_iconPath) && File.Exists(_iconPath)) IconPreviewBrush.ImageSource = new BitmapImage(new Uri(_iconPath));
             foreach (SourceFileEntry file in task.Files)
             {
                 _files.Add(new SourceFileEntry { Path = file.Path, LastHash = file.LastHash });
@@ -140,7 +140,7 @@ public sealed partial class TaskEditorWindow : Window
             string target = Path.Combine(App.Instance.IconsDirectory, Guid.NewGuid().ToString("N") + extension);
             File.Copy(file.Path, target, true);
             _iconPath = target;
-            IconPreview.Source = new BitmapImage(new Uri(target));
+            IconPreviewBrush.ImageSource = new BitmapImage(new Uri(target));
         }
         catch (Exception ex)
         {

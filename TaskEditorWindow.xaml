@@ -32,8 +32,10 @@
 
             <TextBlock Grid.Row="2" Text="图标图片" FontWeight="SemiBold" Margin="0,8,0,0" />
             <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="12">
-                <Border Width="56" Height="56" CornerRadius="8" Background="{ThemeResource AccentFillColorDefaultBrush}">
-                    <Image x:Name="IconPreview" Width="40" Height="40" Stretch="Uniform" />
+                <Border Width="56" Height="56" CornerRadius="8">
+                    <Border.Background>
+                        <ImageBrush x:Name="IconPreviewBrush" Stretch="UniformToFill" />
+                    </Border.Background>
                 </Border>
                 <Button x:Name="PickIconButton" Content="选择图片..." VerticalAlignment="Center" Click="PickIcon_Click" />
             </StackPanel>
@@ -69,7 +71,7 @@
         </Grid>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-            <Button x:Name="DeleteButton" Content="删除任务" Click="Delete_Click" Visibility="Collapsed" />
+            <Button x:Name="DeleteButton" Content="删除任务" Click="Delete_Click" Visibility="Collapsed" Background="#C42B1C" Foreground="White" BorderBrush="#C42B1C" />
             <Button Content="取消" Click="Cancel_Click" />
             <Button x:Name="SaveButton" Content="保存" Click="Save_Click" Style="{StaticResource AccentButtonStyle}" />
         </StackPanel>

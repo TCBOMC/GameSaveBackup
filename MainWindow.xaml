@@ -27,14 +27,14 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="8">
                     <Button x:Name="EnableSelectedButton" Content="开启" Click="EnableSelected_Click" IsEnabled="False" />
                     <Button x:Name="StopSelectedButton" Content="停止" Click="StopSelected_Click" IsEnabled="False" />
-                    <Button x:Name="DeleteSelectedButton" Content="删除" Click="DeleteSelected_Click" IsEnabled="False" />
+                    <Button x:Name="DeleteSelectedButton" Content="删除" Click="DeleteSelected_Click" IsEnabled="False" Background="#C42B1C" Foreground="White" BorderBrush="#C42B1C" />
                     <Button x:Name="AddTaskButton" Content="＋ 新建任务" Click="AddTask_Click" Style="{StaticResource AccentButtonStyle}" />
                 </StackPanel>
             </Grid>
         </Border>
 
-        <ScrollViewer x:Name="CardScrollViewer" Grid.Row="1" Padding="32,24,16,32" VerticalScrollBarVisibility="Auto" Background="Transparent" PointerPressed="CardArea_PointerPressed" PointerMoved="CardArea_PointerMoved" PointerReleased="CardArea_PointerReleased" PointerCanceled="CardArea_PointerReleased">
-            <Grid x:Name="CardArea" Background="Transparent">
+        <ScrollViewer x:Name="CardScrollViewer" Grid.Row="1" Padding="32,0,16,32" VerticalScrollBarVisibility="Auto" Background="Transparent" PointerPressed="CardArea_PointerPressed" PointerMoved="CardArea_PointerMoved" PointerReleased="CardArea_PointerReleased" PointerCanceled="CardArea_PointerReleased">
+            <Grid x:Name="CardArea" Background="Transparent" Margin="0,24,0,0">
                 <TextBlock x:Name="EmptyHint" Text="还没有备份任务，点击右上角“新建任务”开始。" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
 
                 <ItemsControl x:Name="TaskList" Visibility="Collapsed">
@@ -57,8 +57,10 @@
                                     <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" HorizontalAlignment="Right" VerticalAlignment="Top" MinWidth="0" Margin="0,-6,-6,0" Checked="SelectCheckBox_Changed" Unchecked="SelectCheckBox_Changed" />
 
                                     <StackPanel Orientation="Horizontal">
-                                        <Border Width="48" Height="48" CornerRadius="8" Background="{ThemeResource AccentFillColorDefaultBrush}">
-                                            <Image Width="36" Height="36" Source="{Binding IconSource}" Stretch="Uniform" />
+                                        <Border Width="48" Height="48" CornerRadius="8">
+                                            <Border.Background>
+                                                <ImageBrush ImageSource="{Binding IconSource}" Stretch="UniformToFill" />
+                                            </Border.Background>
                                         </Border>
                                         <StackPanel Margin="12,4,0,0" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" MaxWidth="180" TextTrimming="CharacterEllipsis" />
