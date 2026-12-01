@@ -21,7 +21,7 @@
             </Grid>
         </Border>
 
-        <ScrollViewer Grid.Row="1" Padding="32,24,32,32" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer Grid.Row="1" Padding="32,24,16,32" VerticalScrollBarVisibility="Auto">
             <Grid>
                 <TextBlock x:Name="EmptyHint" Text="还没有备份任务，点击右上角“新建任务”开始。" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
 
