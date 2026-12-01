@@ -16,6 +16,7 @@ public class BackupTask : INotifyPropertyChanged
     private string _iconPath;
     private string _backupFolderPath;
     private bool _isEnabled;
+    private bool _isSelected;
     private ImageSource _iconSource;
 
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
@@ -50,6 +51,13 @@ public class BackupTask : INotifyPropertyChanged
             OnPropertyChanged();
             App.Instance?.SaveConfig();
         }
+    }
+
+    [JsonIgnore]
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set { if (_isSelected == value) return; _isSelected = value; OnPropertyChanged(); }
     }
 
     [JsonIgnore]
