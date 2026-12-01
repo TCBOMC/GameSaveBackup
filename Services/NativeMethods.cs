@@ -7,6 +7,7 @@ internal static class NativeMethods
 {
     internal const int WM_NULL = 0x0000;
     internal const int WM_CLOSE = 0x0010;
+    internal const int WM_GETMINMAXINFO = 0x0024;
     internal const int WM_LBUTTONDBLCLK = 0x0203;
     internal const int WM_RBUTTONUP = 0x0205;
     internal const int WM_APP_TRAY = 0x8001;
@@ -53,6 +54,16 @@ internal static class NativeMethods
     {
         internal int X;
         internal int Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct MinMaxInfo
+    {
+        internal Point ptReserved;
+        internal Point ptMaxSize;
+        internal Point ptMaxPosition;
+        internal Point ptMinTrackSize;
+        internal Point ptMaxTrackSize;
     }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "Shell_NotifyIconW", SetLastError = true)]
