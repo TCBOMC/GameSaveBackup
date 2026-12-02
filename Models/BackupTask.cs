@@ -16,6 +16,7 @@ public class BackupTask : INotifyPropertyChanged
     private string _iconPath;
     private string _backupFolderPath;
     private bool _isEnabled;
+    private int _maxBackups = 60;
     private bool _isSelected;
     private ImageSource _iconSource;
 
@@ -50,6 +51,12 @@ public class BackupTask : INotifyPropertyChanged
             _isEnabled = value;
             OnPropertyChanged();
         }
+    }
+
+    public int MaxBackups
+    {
+        get => _maxBackups;
+        set { if (_maxBackups == value) return; _maxBackups = value; OnPropertyChanged(); }
     }
 
     [JsonIgnore]

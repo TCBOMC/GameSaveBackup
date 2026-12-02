@@ -51,6 +51,7 @@ public sealed partial class TaskEditorWindow : Window
         {
             NameBox.Text = task.Name ?? string.Empty;
             FolderBox.Text = task.BackupFolderPath ?? string.Empty;
+            MaxBackupsBox.Value = task.MaxBackups > 0 ? task.MaxBackups : 60;
             _iconPath = task.IconPath;
             if (!string.IsNullOrEmpty(_iconPath) && File.Exists(_iconPath)) IconPreviewBrush.ImageSource = new BitmapImage(new Uri(_iconPath));
             foreach (SourceFileEntry file in task.Files)
@@ -208,9 +209,17 @@ public sealed partial class TaskEditorWindow : Window
             return;
         }
 
+        int maxBackups = (int)Math.Round(MaxBackupsBox.Value);
+        if (maxBackups < 1 || maxBackups > 10000)
+        {
+            await ShowMessage("提示", "最多保留副本数需在 1 到 10000 之间。");
+            return;
+        }
+
         BackupTask task = _editing ? _task : new BackupTask();
         task.Name = name;
         task.BackupFolderPath = folder;
+        task.MaxBackups = maxBackups;
         task.IconPath = _iconPath;
         task.RefreshIcon();
 

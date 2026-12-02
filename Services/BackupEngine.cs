@@ -79,7 +79,7 @@ public sealed class BackupEngine
 
             string baseName = Path.GetFileNameWithoutExtension(fileName);
             string extension = Path.GetExtension(fileName).TrimStart('.');
-            string stamp = DateTime.Now.ToString("yy:MM:dd-HH:mm").Replace(':', '-');
+            string stamp = DateTime.Now.ToString("yy:MM:dd-HH:mm:ss").Replace(':', '-');
             string newName = baseName + "-" + stamp + (string.IsNullOrEmpty(extension) ? string.Empty : "." + extension);
             newName = SanitizeFileName(newName);
             string target = Path.Combine(directory, newName);
@@ -93,6 +93,7 @@ public sealed class BackupEngine
             }
 
             File.Copy(entry.Path, target, false);
+            PruneBackups(directory, task.MaxBackups);
             entry.LastHash = hash;
             _store.Save(_config);
             _version.Bump();
@@ -102,6 +103,50 @@ public sealed class BackupEngine
         {
             AppLogger.Write("备份失败 [" + task.Name + "] " + entry.Path + ": " + ex.Message);
         }
+    }
+
+    private static void PruneBackups(string directory, int maxBackups)
+    {
+        if (maxBackups <= 0) return;
+        string[] files = Directory.GetFiles(directory);
+        if (files.Length <= maxBackups) return;
+        string[] oldest = files
+            .OrderBy(path => ParseBackupSortKey(path), StringComparer.OrdinalIgnoreCase)
+            .Take(files.Length - maxBackups)
+            .ToArray();
+        foreach (string path in oldest)
+        {
+            try
+            {
+                File.Delete(path);
+                AppLogger.Write("已删除旧副本: " + path);
+            }
+            catch (Exception ex)
+            {
+                AppLogger.Write("删除旧副本失败: " + path + ": " + ex.Message);
+            }
+        }
+    }
+
+    private static string ParseBackupSortKey(string path)
+    {
+        string name = Path.GetFileNameWithoutExtension(path);
+        System.Text.RegularExpressions.Match match = System.Text.RegularExpressions.Regex.Match(name, @"-(\d{2}-\d{2}-\d{2}-\d{2}-\d{2})-(\d{2})(?:-(\d+))?$");
+        if (match.Success)
+        {
+            return match.Groups[1].Value + "-" + match.Groups[2].Value + "|" + PadSequence(match.Groups[3].Value);
+        }
+        match = System.Text.RegularExpressions.Regex.Match(name, @"-(\d{2}-\d{2}-\d{2}-\d{2}-\d{2})(?:-(\d+))?$");
+        if (match.Success)
+        {
+            return match.Groups[1].Value + "-00|" + PadSequence(match.Groups[2].Value);
+        }
+        return "~" + name;
+    }
+
+    private static string PadSequence(string value)
+    {
+        return (string.IsNullOrEmpty(value) ? "0" : value).PadLeft(6, '0');
     }
 
     private static string ComputeHash(string path)

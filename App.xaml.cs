@@ -225,6 +225,7 @@ public partial class App : Application
         }
         if (target.BackupFolderPath != remote.BackupFolderPath) target.BackupFolderPath = remote.BackupFolderPath;
         if (target.IsEnabled != remote.IsEnabled) target.IsEnabled = remote.IsEnabled;
+        if (target.MaxBackups != remote.MaxBackups) target.MaxBackups = remote.MaxBackups;
         SyncFileEntries(target.Files, remote.Files);
     }
 

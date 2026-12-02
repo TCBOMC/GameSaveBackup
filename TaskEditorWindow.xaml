@@ -23,6 +23,8 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
@@ -50,8 +52,11 @@
                 <Button Grid.Column="1" Content="浏览..." Click="PickFolder_Click" />
             </Grid>
 
-            <TextBlock Grid.Row="6" Text="要备份的存档原文件（可添加多个）" FontWeight="SemiBold" Margin="0,8,0,0" />
-            <Border Grid.Row="7" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
+            <TextBlock Grid.Row="6" Text="最多保留副本数（超出后删除最早的一份）" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <NumberBox Grid.Row="7" x:Name="MaxBackupsBox" Minimum="1" Maximum="10000" SpinButtonPlacementMode="Inline" Value="60" HorizontalAlignment="Left" Width="200" />
+
+            <TextBlock Grid.Row="8" Text="要备份的存档原文件（可添加多个）" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <Border Grid.Row="9" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
                 <ListView x:Name="FileList" SelectionMode="None">
                     <ListView.ItemTemplate>
                         <DataTemplate>
@@ -67,7 +72,7 @@
                     </ListView.ItemTemplate>
                 </ListView>
             </Border>
-            <Button Grid.Row="8" x:Name="AddFileButton" Content="添加文件..." HorizontalAlignment="Left" Click="AddFiles_Click" />
+            <Button Grid.Row="10" x:Name="AddFileButton" Content="添加文件..." HorizontalAlignment="Left" Click="AddFiles_Click" />
         </Grid>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
