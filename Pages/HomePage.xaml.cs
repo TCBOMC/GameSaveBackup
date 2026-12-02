@@ -34,6 +34,8 @@ public sealed partial class HomePage : Page
     private Border _flyIcon;
     private Border _flyGap;
     private TextBlock _flyName;
+    private Border _flyTextGap;       // 标题与详细信息之间的间距（主页3 / 详情8）
+    private Border _flyInfoHost;      // 信息区高度（主页2行35 / 详情3行67）
     private StackPanel _flyHomeInfo;
     private StackPanel _flyDetailInfo;
 
@@ -457,26 +459,29 @@ public sealed partial class HomePage : Page
             TextTrimming = TextTrimming.CharacterEllipsis
         };
 
-        // 返回主页时卡片高度收缩，标题改为顶部锚定，避免被 3 行详细信息挤出可视区
-        VerticalAlignment infoAlign = forward ? VerticalAlignment.Center : VerticalAlignment.Top;
-        _flyHomeInfo = new StackPanel { Spacing = 3, VerticalAlignment = infoAlign };
+        // 信息区高度与标题间距都随动画变化，使文本块总高在两端精确等于真实卡片
+        _flyHomeInfo = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
         _flyHomeInfo.Children.Add(new TextBlock { Text = "最近 " + lastText, FontSize = 12, Foreground = secondary });
         _flyHomeInfo.Children.Add(new TextBlock { Text = copiesText + " 份副本", FontSize = 12, Foreground = secondary });
 
-        _flyDetailInfo = new StackPanel { Spacing = 8, VerticalAlignment = infoAlign, Opacity = 0 };
+        _flyDetailInfo = new StackPanel { Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Opacity = 0 };
         _flyDetailInfo.Children.Add(new TextBlock { Text = "备份目录：" + task.BackupFolderPath, FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
         _flyDetailInfo.Children.Add(new TextBlock { Text = "存档文件：" + string.Join("、", task.Files.Select(f => Path.GetFileName(f.Path))), FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
         _flyDetailInfo.Children.Add(new TextBlock { Text = "副本数：" + copiesText + "  最近备份：" + lastText, FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
 
-        Grid infoHost = new Grid();
-        infoHost.Children.Add(_flyHomeInfo);
-        infoHost.Children.Add(_flyDetailInfo);
+        Grid infoStack = new Grid();
+        infoStack.Children.Add(_flyHomeInfo);
+        infoStack.Children.Add(_flyDetailInfo);
 
-        // 返回时标题顶部锚定：即使空间不足也优先完整显示标题，超出的详细信息由卡片裁掉
-        VerticalAlignment textAlign = forward ? VerticalAlignment.Center : VerticalAlignment.Top;
-        StackPanel text = new StackPanel { VerticalAlignment = textAlign };
+        // 主页信息 2 行约 35px、详情信息 3 行约 67px，高度随动画变化
+        _flyInfoHost = new Border { Child = infoStack, Height = forward ? 35 : 67 };
+        // 标题与信息间距：主页卡片 Spacing=3、详情卡片 Spacing=8
+        _flyTextGap = new Border { Height = forward ? 3 : 8 };
+
+        StackPanel text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(_flyName);
-        text.Children.Add(infoHost);
+        text.Children.Add(_flyTextGap);
+        text.Children.Add(_flyInfoHost);
         Grid.SetColumn(text, 2);
 
         // 内容整体做位移补偿飞行卡片与真实卡片的 Padding 差，只平移不缩放
@@ -524,9 +529,15 @@ public sealed partial class HomePage : Page
         double endShift = forward ? DetailPadding - FlyPadding : HomePadding - FlyPadding;
         double startGap = forward ? 14 : 24;
         double endGap = forward ? 24 : 14;
+        double startTextGap = forward ? 3 : 8;
+        double endTextGap = forward ? 8 : 3;
+        double startInfoHeight = forward ? 35 : 67;
+        double endInfoHeight = forward ? 67 : 35;
 
         _flyContentTransform.X = startShift;
         _flyGap.Width = startGap;
+        _flyTextGap.Height = startTextGap;
+        _flyInfoHost.Height = startInfoHeight;
         _flyShell.Width = forward ? homeRect.Width : detailRect.Width;
         _flyShell.Height = forward ? homeRect.Height : detailRect.Height;
         Canvas.SetLeft(_flyShell, startX);
@@ -549,6 +560,8 @@ public sealed partial class HomePage : Page
         AddFlyAnimation(storyboard, _flyName, "FontSize", startFont, endFont, duration, ease);
         AddFlyAnimation(storyboard, _flyContentTransform, "X", startShift, endShift, duration, ease);
         AddFlyAnimation(storyboard, _flyGap, "Width", startGap, endGap, duration, ease);
+        AddFlyAnimation(storyboard, _flyTextGap, "Height", startTextGap, endTextGap, duration, ease);
+        AddFlyAnimation(storyboard, _flyInfoHost, "Height", startInfoHeight, endInfoHeight, duration, ease);
 
         Duration crossDuration = new Duration(TimeSpan.FromMilliseconds(110));
         TimeSpan crossBegin = TimeSpan.FromMilliseconds(75);
@@ -582,6 +595,8 @@ public sealed partial class HomePage : Page
         _flyIcon = null;
         _flyGap = null;
         _flyName = null;
+        _flyTextGap = null;
+        _flyInfoHost = null;
         _flyHomeInfo = null;
         _flyDetailInfo = null;
         _isFlying = false;
