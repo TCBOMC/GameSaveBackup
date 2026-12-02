@@ -37,7 +37,7 @@
                         <ImageBrush x:Name="IconPreviewBrush" Stretch="UniformToFill" />
                     </Border.Background>
                 </Border>
-                <Button x:Name="PickIconButton" Content="选择图片..." VerticalAlignment="Center" Click="PickIcon_Click" />
+                <Button x:Name="PickIconButton" Content="选择图片/程序..." VerticalAlignment="Center" Click="PickIcon_Click" />
             </StackPanel>
 
             <TextBlock Grid.Row="4" Text="备份文件夹路径" FontWeight="SemiBold" Margin="0,8,0,0" />

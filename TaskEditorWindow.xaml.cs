@@ -124,12 +124,15 @@ public sealed partial class TaskEditorWindow : Window
 
     private async void PickIcon_Click(object sender, RoutedEventArgs e)
     {
-        FileOpenPicker picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.PicturesLibrary };
+        FileOpenPicker picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.ComputerFolder };
         picker.FileTypeFilter.Add(".png");
         picker.FileTypeFilter.Add(".jpg");
         picker.FileTypeFilter.Add(".jpeg");
         picker.FileTypeFilter.Add(".ico");
         picker.FileTypeFilter.Add(".bmp");
+        picker.FileTypeFilter.Add(".exe");
+        picker.FileTypeFilter.Add(".dll");
+        picker.FileTypeFilter.Add(".lnk");
         InitializeWithWindow.Initialize(picker, new IntPtr(unchecked((long)AppWindow.Id.Value)));
 
         StorageFile file = await picker.PickSingleFileAsync();
@@ -137,14 +140,22 @@ public sealed partial class TaskEditorWindow : Window
         try
         {
             string extension = Path.GetExtension(file.Path).ToLowerInvariant();
-            string target = Path.Combine(App.Instance.IconsDirectory, Guid.NewGuid().ToString("N") + extension);
-            File.Copy(file.Path, target, true);
+            string target;
+            if (extension == ".exe" || extension == ".dll" || extension == ".lnk")
+            {
+                target = await IconExtractor.ExtractAsync(file.Path, App.Instance.IconsDirectory);
+            }
+            else
+            {
+                target = Path.Combine(App.Instance.IconsDirectory, Guid.NewGuid().ToString("N") + extension);
+                File.Copy(file.Path, target, true);
+            }
             _iconPath = target;
             IconPreviewBrush.ImageSource = new BitmapImage(new Uri(target));
         }
         catch (Exception ex)
         {
-            await ShowMessage("图标复制失败", ex.Message);
+            await ShowMessage("图标提取失败", ex.Message);
         }
     }
 
