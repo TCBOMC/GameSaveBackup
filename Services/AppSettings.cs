@@ -9,6 +9,7 @@ public sealed class AppSettings
 {
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValueName = "GameSaveBackup";
+    private const string BackendArgument = "--backend";
 
     public string Theme { get; set; } = "Default";
     public string NavigationStyle { get; set; } = "Left";
@@ -18,21 +19,25 @@ public sealed class AppSettings
 
     public static AppSettings Load()
     {
+        AppSettings settings;
         try
         {
-            if (!File.Exists(SettingsPath)) return new AppSettings();
-            AppSettings settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath));
-            if (settings == null) return new AppSettings();
-            if (settings.Theme != "Light" && settings.Theme != "Dark") settings.Theme = "Default";
-            if (settings.NavigationStyle != "Top") settings.NavigationStyle = "Left";
-            settings.StartOnBoot = IsStartupEnabled();
-            return settings;
+            if (File.Exists(SettingsPath))
+            {
+                settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath)) ?? new AppSettings();
+                if (settings.Theme != "Light" && settings.Theme != "Dark") settings.Theme = "Default";
+                if (settings.NavigationStyle != "Top") settings.NavigationStyle = "Left";
+            }
+            else settings = new AppSettings();
         }
         catch (Exception ex)
         {
             AppLogger.Write("读取界面设置失败: " + ex.Message);
-            return new AppSettings();
+            settings = new AppSettings();
         }
+        settings.StartOnBoot = IsStartupEnabled();
+        if (settings.StartOnBoot) NormalizeStartupCommand();
+        return settings;
     }
 
     public void Save()
@@ -62,6 +67,30 @@ public sealed class AppSettings
         }
     }
 
+    private static string BuildStartupCommand()
+    {
+        string executable = Environment.ProcessPath;
+        return string.IsNullOrEmpty(executable) ? null : "\"" + executable + "\" " + BackendArgument;
+    }
+
+    private static void NormalizeStartupCommand()
+    {
+        try
+        {
+            string expected = BuildStartupCommand();
+            if (string.IsNullOrEmpty(expected)) return;
+            using RegistryKey key = Registry.CurrentUser.OpenSubKey(RunKeyPath, true);
+            string current = key?.GetValue(RunValueName) as string;
+            if (string.Equals(current, expected, StringComparison.OrdinalIgnoreCase)) return;
+            (key ?? Registry.CurrentUser.CreateSubKey(RunKeyPath)).SetValue(RunValueName, expected, RegistryValueKind.String);
+            AppLogger.Write("已修正开机自启命令为仅启动后端");
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Write("修正开机自启命令失败: " + ex.Message);
+        }
+    }
+
     public void ApplyStartup()
     {
         try
@@ -69,9 +98,9 @@ public sealed class AppSettings
             using RegistryKey key = Registry.CurrentUser.OpenSubKey(RunKeyPath, true) ?? Registry.CurrentUser.CreateSubKey(RunKeyPath);
             if (StartOnBoot)
             {
-                string executable = Environment.ProcessPath;
-                if (string.IsNullOrEmpty(executable)) throw new InvalidOperationException("无法确定程序路径");
-                key.SetValue(RunValueName, "\"" + executable + "\" --backend", RegistryValueKind.String);
+                string command = BuildStartupCommand();
+                if (string.IsNullOrEmpty(command)) throw new InvalidOperationException("无法确定程序路径");
+                key.SetValue(RunValueName, command, RegistryValueKind.String);
             }
             else
             {
