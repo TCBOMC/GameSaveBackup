@@ -1,0 +1,78 @@
+using System;
+using GameSaveBackup.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace GameSaveBackup.Pages;
+
+public sealed partial class SettingsPage : Page
+{
+    private AppSettings _settings;
+    private bool _loaded;
+
+    public string Version
+    {
+        get
+        {
+            Version version = typeof(App).Assembly.GetName().Version;
+            return version == null ? string.Empty : version.ToString();
+        }
+    }
+
+    public SettingsPage()
+    {
+        InitializeComponent();
+        _settings = AppSettings.Load();
+        Loaded += SettingsPage_Loaded;
+    }
+
+    private void SettingsPage_Loaded(object sender, RoutedEventArgs e)
+    {
+        for (int i = 0; i < ThemeCombo.Items.Count; i++)
+        {
+            if ((ThemeCombo.Items[i] as ComboBoxItem)?.Tag?.ToString() == _settings.Theme)
+            {
+                ThemeCombo.SelectedIndex = i;
+                break;
+            }
+        }
+        for (int i = 0; i < NavigationCombo.Items.Count; i++)
+        {
+            if ((NavigationCombo.Items[i] as ComboBoxItem)?.Tag?.ToString() == _settings.NavigationStyle)
+            {
+                NavigationCombo.SelectedIndex = i;
+                break;
+            }
+        }
+        StartupToggle.IsOn = _settings.StartOnBoot;
+        _loaded = true;
+    }
+
+    private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loaded) return;
+        string theme = (ThemeCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString();
+        if (string.IsNullOrEmpty(theme)) return;
+        _settings.Theme = theme;
+        App.Instance.HomeWindow.ApplyTheme(theme);
+        _settings.Save();
+    }
+
+    private void NavigationCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loaded) return;
+        string style = (NavigationCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString();
+        if (string.IsNullOrEmpty(style)) return;
+        _settings.NavigationStyle = style;
+        App.Instance.HomeWindow.ApplyNavigationStyle(style);
+        _settings.Save();
+    }
+
+    private void StartupToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+        _settings.StartOnBoot = StartupToggle.IsOn;
+        _settings.ApplyStartup();
+        _settings.Save();
+    }
+}

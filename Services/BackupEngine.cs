@@ -88,7 +88,7 @@ public sealed class BackupEngine
             }
 
             File.Copy(entry.Path, target, false);
-            PruneBackups(directory, task.MaxBackups);
+            PruneBackups(directory, task.MaxBackups, fileName);
             entry.LastHash = hash;
             _store.Save(_config);
             _version.Bump();
@@ -100,10 +100,12 @@ public sealed class BackupEngine
         }
     }
 
-    private static void PruneBackups(string directory, int maxBackups)
+    private static void PruneBackups(string directory, int maxBackups, string sourceFileName)
     {
         if (maxBackups <= 0) return;
-        string[] files = Directory.GetFiles(directory);
+        string[] files = Directory.GetFiles(directory)
+            .Where(path => BackupPaths.IsBackupFile(path, sourceFileName))
+            .ToArray();
         if (files.Length <= maxBackups) return;
         string[] oldest = files
             .OrderBy(path => BackupPaths.ParseBackupSortKey(path), StringComparer.OrdinalIgnoreCase)
