@@ -6,14 +6,10 @@
     xmlns:conv="using:GameSaveBackup.Converters"
     Title="游戏存档自动备份">
 
-    <Grid RequestedTheme="Light" Background="Transparent">
+    <Grid RequestedTheme="Light" Background="Transparent" KeyDown="RootGrid_KeyDown">
         <Grid.Resources>
             <conv:SelectionBorderBrushConverter x:Key="SelectionBorderBrushConverter" />
         </Grid.Resources>
-        <Grid.KeyboardAccelerators>
-            <KeyboardAccelerator Key="A" Modifiers="Control" Invoked="SelectAll_Invoked" />
-            <KeyboardAccelerator Key="C" Modifiers="Control" Invoked="CopySelected_Invoked" />
-        </Grid.KeyboardAccelerators>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

@@ -291,11 +291,20 @@ public partial class MainWindow : Window
         return InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
     }
 
-    private void SelectAll_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    private void RootGrid_KeyDown(object sender, KeyRoutedEventArgs e)
     {
-        foreach (BackupTask task in App.Instance.Config.Tasks) task.IsSelected = true;
-        UpdateSelectionButtons();
-        args.Handled = true;
+        if (!IsKeyDown(VirtualKey.Control)) return;
+        if (e.Key == VirtualKey.A)
+        {
+            foreach (BackupTask task in App.Instance.Config.Tasks) task.IsSelected = true;
+            UpdateSelectionButtons();
+            e.Handled = true;
+        }
+        else if (e.Key == VirtualKey.C && CopySelectedButton.IsEnabled)
+        {
+            CopySelected();
+            e.Handled = true;
+        }
     }
 
     private void UpdateSelectionButtons()
@@ -305,13 +314,6 @@ public partial class MainWindow : Window
         EnableSelectedButton.IsEnabled = any;
         StopSelectedButton.IsEnabled = any;
         DeleteSelectedButton.IsEnabled = any;
-    }
-
-    private void CopySelected_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
-    {
-        if (!CopySelectedButton.IsEnabled) return;
-        CopySelected();
-        args.Handled = true;
     }
 
     private void CopySelected_Click(object sender, RoutedEventArgs e)
