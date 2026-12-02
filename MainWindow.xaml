@@ -31,7 +31,7 @@
             </TitleBar.IconSource>
             <TitleBar.Content>
                 <Grid MaxWidth="580" HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                    <ComboBox x:Name="ScopeComboBox" HorizontalAlignment="Stretch" VerticalAlignment="Center" Visibility="Collapsed" />
+                    <ComboBox x:Name="ScopeComboBox" HorizontalAlignment="Stretch" VerticalAlignment="Center" Visibility="Collapsed" SelectionChanged="ScopeComboBox_SelectionChanged" />
                     <AutoSuggestBox
                         x:Name="SearchBox"
                         HorizontalAlignment="Stretch"

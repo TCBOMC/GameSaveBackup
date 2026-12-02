@@ -11,6 +11,7 @@ public static class IpcProtocol
     internal const string GetTasks = "get_tasks";
     internal const string SetTasks = "set_tasks";
     internal const string ToggleTask = "toggle_task";
+    internal const string GetTaskBackupTimes = "get_task_backup_times";
     internal const string ExitBackend = "exit_backend";
 
     internal static readonly JsonSerializerOptions Options = new JsonSerializerOptions
@@ -33,5 +34,6 @@ public static class IpcProtocol
         public List<BackupTask> Tasks { get; set; }
         public int ConfigVersion { get; set; }
         public Dictionary<string, int> BackupCopies { get; set; }
+        public List<BackupTimeEntry> BackupTimes { get; set; }
     }
 }

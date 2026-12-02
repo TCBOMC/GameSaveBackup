@@ -1,11 +1,380 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using GameSaveBackup.Models;
+using GameSaveBackup.Services;
+using Microsoft.UI.Text;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Charts;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Windows.UI;
+using ChartSamples = Microsoft.UI.Xaml.Controls.Charts.Samples;
 
 namespace GameSaveBackup.Pages;
 
 public sealed partial class HomePage : Page
 {
+    private const string GlobalScope = "全局";
+    private const double HourWidth = 40;
+
+    private static readonly Color[] Palette =
+    {
+        Color.FromArgb(255, 0, 120, 212),
+        Color.FromArgb(255, 16, 124, 116),
+        Color.FromArgb(255, 135, 100, 184),
+        Color.FromArgb(255, 192, 84, 47),
+        Color.FromArgb(255, 0, 153, 188),
+        Color.FromArgb(255, 114, 129, 141),
+        Color.FromArgb(255, 194, 57, 139),
+        Color.FromArgb(255, 63, 124, 81)
+    };
+
+    private sealed class ActivitySegment
+    {
+        public int StartHour;
+        public int EndHour;
+        public int Count;
+    }
+
+    /// <summary>概览卡片视图：真实任务 + 从后端现场取回的副本时间。</summary>
+    private sealed class TaskRow
+    {
+        public BackupTask Task { get; set; }
+        public List<BackupTimeEntry> Copies { get; set; } = new List<BackupTimeEntry>();
+        public ImageSource IconSource => Task.IconSource;
+        public string Name => Task.Name;
+        public int CopyCount => Copies.Count;
+        public DateTime? LastBackupTime => Copies.Count == 0 ? (DateTime?)null : Copies.Max(c => c.Time);
+
+        public string LastBackupText
+        {
+            get
+            {
+                DateTime? last = LastBackupTime;
+                if (!last.HasValue) return "暂无备份";
+                DateTime value = last.Value;
+                DateTime today = DateTime.Today;
+                if (value.Date == today) return "今天 " + value.ToString("HH:mm");
+                if (value.Date == today.AddDays(-1)) return "昨天 " + value.ToString("HH:mm");
+                return value.ToString("MM-dd HH:mm");
+            }
+        }
+    }
+
+    public event Action<BackupTask> TaskCardClicked;
+    public event Action RequestGlobalScope;
+
+    private BackupTask _detailTask;
+
     public HomePage()
     {
         InitializeComponent();
+        GlobalTimelineScroller.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler(Timeline_PointerWheelChanged), true);
+        FileTimelineScroller.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler(Timeline_PointerWheelChanged), true);
+        _ = LoadGlobalTimelineAsync();
+    }
+
+    private async Task LoadGlobalTimelineAsync()
+    {
+        List<BackupTask> tasks = App.Instance.Config.Tasks
+            .Where(t => t.IsEnabled)
+            .ToList();
+
+        List<TaskRow> rows = new List<TaskRow>();
+        foreach (BackupTask task in tasks)
+        {
+            List<BackupTimeEntry> copies = await App.Instance.GetTaskBackupTimesAsync(task);
+            rows.Add(new TaskRow { Task = task, Copies = copies });
+        }
+        rows = rows.OrderByDescending(r => r.LastBackupTime ?? DateTime.MinValue).ToList();
+
+        TaskCards.ItemsSource = rows;
+        GlobalSubtitle.Text = rows.Count == 0
+            ? "当前没有正在备份的任务"
+            : rows.Count + " 个正在备份的任务 · 横条为活跃时间段，数字为该段备份份数 · 时间轴左端为现在，向右为过去";
+
+        bool hasTasks = rows.Count > 0;
+        TimelineArea.Visibility = hasTasks ? Visibility.Visible : Visibility.Collapsed;
+        EmptyHint.Visibility = hasTasks ? Visibility.Collapsed : Visibility.Visible;
+        if (!hasTasks) return;
+
+        DateTime now = DateTime.Now;
+        List<List<BackupTimeEntry>> allCopies = rows.Select(r => r.Copies).ToList();
+        int spanHours = ComputeSpanHours(allCopies.SelectMany(c => c), now);
+        double totalWidth = spanHours * HourWidth;
+        BuildAxis(AxisHeader, now, spanHours, totalWidth);
+        BuildBars(BarsHost, allCopies, now, totalWidth, 84, index => Palette[index % Palette.Length]);
+    }
+
+    private static int ComputeSpanHours(IEnumerable<BackupTimeEntry> copies, DateTime now)
+    {
+        int maxHour = 0;
+        foreach (BackupTimeEntry copy in copies)
+        {
+            int hour = (int)Math.Floor((now - copy.Time).TotalHours);
+            if (hour > maxHour) maxHour = hour;
+        }
+        return Math.Max(24, (int)(Math.Ceiling((maxHour + 6) / 12.0) * 12));
+    }
+
+    private static void BuildAxis(Canvas host, DateTime now, int spanHours, double totalWidth)
+    {
+        host.Children.Clear();
+        host.Width = totalWidth;
+
+        Brush accent = new SolidColorBrush(Color.FromArgb(255, 0, 120, 212));
+        TextBlock nowLabel = new TextBlock { Text = "现在", FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = accent };
+        Canvas.SetLeft(nowLabel, 4);
+        Canvas.SetTop(nowLabel, 50);
+        host.Children.Add(nowLabel);
+
+        for (int hour = 0; hour <= spanHours; hour++)
+        {
+            bool major = hour % 6 == 0;
+            double tickHeight = major ? 14 : 6;
+            Border tick = new Border
+            {
+                Width = 1,
+                Height = tickHeight,
+                Background = new SolidColorBrush(major ? Color.FromArgb(255, 130, 140, 150) : Color.FromArgb(255, 190, 196, 202))
+            };
+            Canvas.SetLeft(tick, hour * HourWidth);
+            Canvas.SetTop(tick, 76 - tickHeight);
+            host.Children.Add(tick);
+
+            if (!major) continue;
+            DateTime point = now.AddHours(-hour);
+            double labelLeft = Math.Clamp(hour * HourWidth - 34, 0, Math.Max(0, totalWidth - 76));
+            TextBlock dateLabel = new TextBlock { Text = point.ToString("yyyy-MM-dd"), FontSize = 11, Foreground = new SolidColorBrush(Color.FromArgb(255, 110, 118, 126)) };
+            Canvas.SetLeft(dateLabel, labelLeft);
+            Canvas.SetTop(dateLabel, 2);
+            host.Children.Add(dateLabel);
+            TextBlock hourLabel = new TextBlock { Text = point.ToString("HH") + " 时", FontSize = 11, Foreground = new SolidColorBrush(Color.FromArgb(255, 110, 118, 126)) };
+            Canvas.SetLeft(hourLabel, labelLeft);
+            Canvas.SetTop(hourLabel, 20);
+            host.Children.Add(hourLabel);
+        }
+    }
+
+    private static void BuildBars(StackPanel host, List<List<BackupTimeEntry>> rows, DateTime now, double totalWidth, double rowHeight, Func<int, Color> colorPicker)
+    {
+        host.Children.Clear();
+        for (int index = 0; index < rows.Count; index++)
+        {
+            Canvas row = new Canvas { Height = rowHeight, Width = totalWidth, Margin = new Thickness(0, 0, 0, 8) };
+            SolidColorBrush brush = new SolidColorBrush(colorPicker(index));
+            foreach (ActivitySegment segment in BuildSegments(rows[index], now))
+            {
+                double width = (segment.EndHour - segment.StartHour + 1) * HourWidth;
+                Border bar = new Border
+                {
+                    Width = width,
+                    Height = 36,
+                    CornerRadius = new CornerRadius(7),
+                    Background = brush
+                };
+                TextBlock label = new TextBlock
+                {
+                    Text = segment.Count + " 份",
+                    FontSize = 12,
+                    Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 255, 255)),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                bar.Child = label;
+
+                DateTime from = now.AddHours(-segment.EndHour);
+                DateTime to = now.AddHours(-segment.StartHour);
+                ToolTipService.SetToolTip(bar, from.ToString("yyyy-MM-dd HH:mm") + " ~ " + to.ToString("yyyy-MM-dd HH:mm") + " · " + segment.Count + " 份备份");
+                Canvas.SetLeft(bar, segment.StartHour * HourWidth);
+                Canvas.SetTop(bar, (rowHeight - 36) / 2);
+                row.Children.Add(bar);
+            }
+            host.Children.Add(row);
+        }
+    }
+
+    private static List<ActivitySegment> BuildSegments(IEnumerable<BackupTimeEntry> copies, DateTime now)
+    {
+        Dictionary<int, int> buckets = new Dictionary<int, int>();
+        foreach (BackupTimeEntry copy in copies)
+        {
+            int hour = (int)Math.Floor((now - copy.Time).TotalHours);
+            if (hour < 0) hour = 0;
+            buckets.TryGetValue(hour, out int count);
+            buckets[hour] = count + 1;
+        }
+
+        List<int> hours = buckets.Keys.OrderBy(h => h).ToList();
+        List<ActivitySegment> segments = new List<ActivitySegment>();
+        int position = 0;
+        while (position < hours.Count)
+        {
+            int start = hours[position];
+            int end = start;
+            int count = buckets[start];
+            position++;
+            while (position < hours.Count && hours[position] == end + 1)
+            {
+                end = hours[position];
+                count += buckets[end];
+                position++;
+            }
+            segments.Add(new ActivitySegment { StartHour = start, EndHour = end, Count = count });
+        }
+        return segments;
+    }
+
+    /// <summary>由 MainWindow 的下拉栏调用：全局显示卡片，选中具体任务则显示详情。</summary>
+    public void ApplyScope(string scope)
+    {
+        if (string.IsNullOrEmpty(scope) || scope == GlobalScope)
+        {
+            DetailView.Visibility = Visibility.Collapsed;
+            GlobalView.Visibility = Visibility.Visible;
+            _ = LoadGlobalTimelineAsync();
+            return;
+        }
+        BackupTask task = App.Instance.Config.Tasks.FirstOrDefault(t => t.Name == scope);
+        if (task == null)
+        {
+            DetailView.Visibility = Visibility.Collapsed;
+            GlobalView.Visibility = Visibility.Visible;
+            _ = LoadGlobalTimelineAsync();
+            return;
+        }
+        _ = ShowDetailAsync(task);
+    }
+
+    private async Task ShowDetailAsync(BackupTask task)
+    {
+        try
+        {
+            _detailTask = task;
+            GlobalView.Visibility = Visibility.Collapsed;
+            DetailView.Visibility = Visibility.Visible;
+
+            DetailIconBrush.ImageSource = task.IconSource;
+            DetailName.Text = task.Name;
+            DetailPath.Text = task.BackupFolderPath;
+            DetailFiles.Text = string.Join("、", task.Files.Select(f => Path.GetFileName(f.Path)));
+
+            List<BackupTimeEntry> copies = await App.Instance.GetTaskBackupTimesAsync(task);
+            if (_detailTask != task) return;
+            DetailCopies.Text = copies.Count.ToString();
+            DateTime? last = copies.Count == 0 ? (DateTime?)null : copies.Max(c => c.Time);
+            DetailLast.Text = last.HasValue ? last.Value.ToString("yyyy-MM-dd HH:mm") : "暂无备份";
+
+            DetailView.UpdateLayout();
+            BuildFileChart(task, copies);
+            BuildFileTimeline(task, copies);
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Write("详情页渲染失败: " + ex);
+        }
+    }
+
+    /// <summary>时间轴横向滚动区内：横向滚轮保留横移，纵向滚轮交给外层页面滚动。</summary>
+    private void Timeline_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
+    {
+        var point = e.GetCurrentPoint(sender as UIElement);
+        if (point.Properties.IsHorizontalMouseWheel) return;
+
+        // 此处不能手动 ChangeView：事件冒泡到外层 ScrollViewer 后它自己会滚一次，
+        // 再叠加手动转发就成了双倍速度。只需清除内部 ScrollViewer 可能设置的 Handled，
+        // 让纵向滚轮事件正常冒泡到外层，由外层滚且只滚一次。
+        e.Handled = false;
+    }
+
+    private void Card_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (sender is Border border && border.DataContext is TaskRow row) TaskCardClicked?.Invoke(row.Task);
+    }
+
+    private void BackButton_Click(object sender, RoutedEventArgs e)
+    {
+        RequestGlobalScope?.Invoke();
+    }
+
+    private static Brush HexBrush(string hex)
+    {
+        hex = hex.TrimStart('#');
+        byte r = Convert.ToByte(hex.Substring(0, 2), 16);
+        byte g = Convert.ToByte(hex.Substring(2, 2), 16);
+        byte b = Convert.ToByte(hex.Substring(4, 2), 16);
+        return new SolidColorBrush(Color.FromArgb(255, r, g, b));
+    }
+
+    /// <summary>柱状图：每个存档文件的副本数量。</summary>
+    private void BuildFileChart(BackupTask task, List<BackupTimeEntry> copies)
+    {
+        FileChartHost.Children.Clear();
+        List<string> fileNames = task.Files.Select(f => Path.GetFileName(f.Path)).ToList();
+        if (fileNames.Count == 0) return;
+
+        double[] counts = fileNames
+            .Select(name => (double)copies.Count(c => c.SourceFileName == name))
+            .ToArray();
+
+        ChartSamples fileSamples = new ChartSamples { ItemsSource = fileNames };
+        ChartSamples countSamples = new ChartSamples { ItemsSource = counts };
+
+        CategoryAxis xAxis = new CategoryAxis { Label = "存档文件" };
+        LinearAxis yAxis = new LinearAxis { Label = "副本数", GridLines = GridLines.Major, Minimum = 0 };
+
+        Chart chart = new Chart { Height = 300, ShowLegend = false };
+        chart.Data.Add(fileSamples);
+        chart.Data.Add(countSamples);
+        chart.Axes.Add(xAxis);
+        chart.Axes.Add(yAxis);
+        chart.Series.Add(new BarSeries
+        {
+            Title = "副本数",
+            Fill = HexBrush("#0078D4"),
+            Orientation = BarOrientation.Vertical,
+            ShowDataLabels = true,
+            XAxis = xAxis,
+            XValues = fileSamples,
+            YAxis = yAxis,
+            YValues = countSamples
+        });
+        FileChartHost.Children.Add(chart);
+    }
+
+    /// <summary>时间轴：每个存档文件一行，横条为该文件的备份活跃时间段。</summary>
+    private void BuildFileTimeline(BackupTask task, List<BackupTimeEntry> copies)
+    {
+        FileTimelineLabels.Children.Clear();
+        FileBarsHost.Children.Clear();
+        if (copies.Count == 0) return;
+
+        DateTime now = DateTime.Now;
+        int spanHours = ComputeSpanHours(copies, now);
+        double totalWidth = spanHours * HourWidth;
+        BuildAxis(FileAxisHeader, now, spanHours, totalWidth);
+
+        List<List<BackupTimeEntry>> rows = new List<List<BackupTimeEntry>>();
+        foreach (SourceFileEntry file in task.Files)
+        {
+            string fileName = Path.GetFileName(file.Path);
+            rows.Add(copies.Where(c => c.SourceFileName == fileName).ToList());
+            Border label = new Border { Height = 84, Margin = new Thickness(0, 0, 12, 8), Padding = new Thickness(12, 0, 0, 0) };
+            TextBlock text = new TextBlock
+            {
+                Text = fileName,
+                FontSize = 13,
+                Foreground = new SolidColorBrush(Color.FromArgb(255, 60, 66, 72)),
+                VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            label.Child = text;
+            FileTimelineLabels.Children.Add(label);
+        }
+        BuildBars(FileBarsHost, rows, now, totalWidth, 84, index => Palette[index % Palette.Length]);
     }
 }

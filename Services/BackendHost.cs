@@ -99,6 +99,14 @@ internal static class BackendHost
                 case IpcProtocol.ToggleTask:
                     ToggleTask(request.Id, config, store, sync, version);
                     return Task.FromResult(new IpcProtocol.Response { Ok = true, ConfigVersion = version.Value });
+                case IpcProtocol.GetTaskBackupTimes:
+                    lock (sync)
+                    {
+                        BackupTask target = config.Tasks.FirstOrDefault(item => item.Id == request.Id);
+                        if (target == null)
+                            return Task.FromResult(new IpcProtocol.Response { Ok = false, Error = "任务不存在: " + request.Id });
+                        return Task.FromResult(new IpcProtocol.Response { Ok = true, BackupTimes = BackupPaths.CollectBackupTimes(target) });
+                    }
                 case IpcProtocol.ExitBackend:
                     Task.Run(async () =>
                     {

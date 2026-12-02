@@ -27,6 +27,7 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<string> _scopeOptions = new ObservableCollection<string>();
     private readonly HashSet<BackupTask> _watchedTasks = new HashSet<BackupTask>();
     private string _taskFilter = string.Empty;
+    private HomePage _homePage;
 
     public MainWindow()
     {
@@ -56,8 +57,35 @@ public partial class MainWindow : Window
             _watchedTasks.Add(task);
         }
         App.Instance.Config.Tasks.CollectionChanged += ConfigTasks_CollectionChanged;
-        RootFrame.Navigate(typeof(TasksPage));
-        NavView.SelectedItem = TasksItem;
+        RootFrame.Navigate(typeof(HomePage));
+        _homePage = RootFrame.Content as HomePage;
+        AttachHomePage();
+        NavView.SelectedItem = HomeItem;
+    }
+
+    private void AttachHomePage()
+    {
+        if (_homePage == null) return;
+        _homePage.TaskCardClicked -= HomePage_TaskCardClicked;
+        _homePage.RequestGlobalScope -= HomePage_RequestGlobalScope;
+        _homePage.TaskCardClicked += HomePage_TaskCardClicked;
+        _homePage.RequestGlobalScope += HomePage_RequestGlobalScope;
+    }
+
+    private void HomePage_TaskCardClicked(BackupTask task)
+    {
+        ScopeComboBox.SelectedItem = task.Name;
+    }
+
+    private void HomePage_RequestGlobalScope()
+    {
+        ScopeComboBox.SelectedItem = "全局";
+    }
+
+    private void ScopeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        string scope = ScopeComboBox.SelectedItem as string;
+        if (!string.IsNullOrEmpty(scope)) _homePage?.ApplyScope(scope);
     }
 
     private void ConfigTasks_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
@@ -183,7 +211,13 @@ public partial class MainWindow : Window
         bool isHome = item.Tag?.ToString() == "Home";
         SearchBox.Visibility = isTasks ? Visibility.Visible : Visibility.Collapsed;
         ScopeComboBox.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
-        if (isHome) RefreshScopeOptions();
+        if (isHome)
+        {
+            RefreshScopeOptions();
+            _homePage = RootFrame.Content as HomePage;
+            AttachHomePage();
+            _homePage?.ApplyScope(ScopeComboBox.SelectedItem as string ?? "全局");
+        }
         if (isTasks && RootFrame.Content is TasksPage tasksPage) tasksPage.ApplyFilter(_taskFilter);
     }
 

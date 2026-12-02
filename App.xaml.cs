@@ -259,6 +259,30 @@ public partial class App : Application
         }
     }
 
+    /// <summary>按任务现场向后端请求该任务所有副本的时间，主页概览与详情页时间轴共用。</summary>
+    public async Task<List<BackupTimeEntry>> GetTaskBackupTimesAsync(BackupTask task)
+    {
+        try
+        {
+            IpcProtocol.Response response = await Task.Run(() => _client.Send(new IpcProtocol.Request
+            {
+                Type = IpcProtocol.GetTaskBackupTimes,
+                Id = task.Id
+            }));
+            if (!response.Ok)
+            {
+                AppLogger.Write("获取任务副本时间失败: " + response.Error);
+                return new List<BackupTimeEntry>();
+            }
+            return response.BackupTimes ?? new List<BackupTimeEntry>();
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Write("获取任务副本时间异常: " + ex.Message);
+            return new List<BackupTimeEntry>();
+        }
+    }
+
     public void OpenEditor(BackupTask task)
     {
         IntPtr homeHwnd = new IntPtr(unchecked((long)HomeWindow.AppWindow.Id.Value));
