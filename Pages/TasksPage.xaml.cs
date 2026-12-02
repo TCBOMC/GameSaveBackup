@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using GameSaveBackup.Models;
@@ -23,27 +25,81 @@ public sealed partial class TasksPage : Page
     private uint _marqueePointerId = uint.MaxValue;
     private Windows.Foundation.Point _marqueeOrigin;
     private bool _marqueeAdditive;
+    private readonly ObservableCollection<BackupTask> _visibleTasks = new ObservableCollection<BackupTask>();
+    private readonly HashSet<BackupTask> _watchedTasks = new HashSet<BackupTask>();
+    private string _filter = string.Empty;
 
     public TasksPage()
     {
         InitializeComponent();
-        TaskList.ItemsSource = App.Instance.Config.Tasks;
+        TaskList.ItemsSource = _visibleTasks;
         App.Instance.Config.Tasks.CollectionChanged += Tasks_CollectionChanged;
-        UpdateEmptyState();
+        foreach (BackupTask task in App.Instance.Config.Tasks)
+        {
+            task.PropertyChanged += Task_PropertyChanged;
+            _watchedTasks.Add(task);
+        }
+        ApplyFilter(string.Empty);
         Loaded += (_, _) => UpdateSelectionButtons();
+        Unloaded += TasksPage_Unloaded;
+    }
+
+    private void TasksPage_Unloaded(object sender, RoutedEventArgs e)
+    {
+        foreach (BackupTask task in _watchedTasks) task.PropertyChanged -= Task_PropertyChanged;
+        _watchedTasks.Clear();
+        App.Instance.Config.Tasks.CollectionChanged -= Tasks_CollectionChanged;
+    }
+
+    private void Task_PropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(BackupTask.Name)) ApplyFilter(_filter);
     }
 
     private void Tasks_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
     {
+        if (e.NewItems != null)
+        {
+            foreach (BackupTask task in e.NewItems.OfType<BackupTask>())
+            {
+                task.PropertyChanged += Task_PropertyChanged;
+                _watchedTasks.Add(task);
+            }
+        }
+        if (e.OldItems != null)
+        {
+            foreach (BackupTask task in e.OldItems.OfType<BackupTask>())
+            {
+                task.PropertyChanged -= Task_PropertyChanged;
+                _watchedTasks.Remove(task);
+            }
+        }
+        ApplyFilter(_filter);
+    }
+
+    public void ApplyFilter(string query)
+    {
+        _filter = query ?? string.Empty;
+        _visibleTasks.Clear();
+        foreach (BackupTask task in App.Instance.Config.Tasks)
+        {
+            bool visible = _filter.Length == 0 || (task.Name ?? string.Empty).IndexOf(_filter, StringComparison.OrdinalIgnoreCase) >= 0;
+            if (visible) _visibleTasks.Add(task);
+            else if (task.IsSelected) task.IsSelected = false;
+        }
+        if (_anchorTask != null && !_visibleTasks.Contains(_anchorTask)) _anchorTask = null;
         UpdateEmptyState();
         UpdateSelectionButtons();
     }
 
     private void UpdateEmptyState()
     {
-        bool empty = App.Instance.Config.Tasks.Count == 0;
-        EmptyHint.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
-        TaskList.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
+        bool noTasks = App.Instance.Config.Tasks.Count == 0;
+        bool noMatches = !noTasks && _visibleTasks.Count == 0;
+        if (noTasks) EmptyHint.Text = "还没有备份任务，点击右上角“新建任务”开始。";
+        else if (noMatches) EmptyHint.Text = "没有名称匹配“" + _filter + "”的任务。";
+        EmptyHint.Visibility = noTasks || noMatches ? Visibility.Visible : Visibility.Collapsed;
+        TaskList.Visibility = _visibleTasks.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void AddTask_Click(object sender, RoutedEventArgs e)
@@ -62,7 +118,7 @@ public sealed partial class TasksPage : Page
         if (e.OriginalSource is DependencyObject source && HasInteractiveAncestor(source)) return;
         if ((sender as FrameworkElement)?.DataContext is not BackupTask task) return;
 
-        var tasks = App.Instance.Config.Tasks;
+        var tasks = _visibleTasks;
         bool ctrl = IsKeyDown(VirtualKey.Control);
         bool shift = IsKeyDown(VirtualKey.Shift);
         int index = tasks.IndexOf(task);
@@ -134,7 +190,7 @@ public sealed partial class TasksPage : Page
             _marqueeAdditive = IsKeyDown(VirtualKey.Control) || IsKeyDown(VirtualKey.Shift);
             if (!_marqueeAdditive)
             {
-                foreach (BackupTask item in App.Instance.Config.Tasks) item.IsSelected = false;
+                foreach (BackupTask item in _visibleTasks) item.IsSelected = false;
                 _anchorTask = null;
             }
             if (sender is UIElement captureTarget) captureTarget.CapturePointer(e.Pointer);
@@ -151,7 +207,7 @@ public sealed partial class TasksPage : Page
         SelectionBox.Height = height;
 
         Windows.Foundation.Rect selectionRect = new Windows.Foundation.Rect(left, top, width, height);
-        var tasks = App.Instance.Config.Tasks;
+        var tasks = _visibleTasks;
         int hitCount = 0;
         for (int i = 0; i < tasks.Count; i++)
         {
@@ -225,7 +281,7 @@ public sealed partial class TasksPage : Page
         if (!IsKeyDown(VirtualKey.Control)) return;
         if (e.Key == VirtualKey.A)
         {
-            foreach (BackupTask task in App.Instance.Config.Tasks) task.IsSelected = true;
+            foreach (BackupTask task in _visibleTasks) task.IsSelected = true;
             UpdateSelectionButtons();
             e.Handled = true;
         }
@@ -238,7 +294,7 @@ public sealed partial class TasksPage : Page
 
     private void UpdateSelectionButtons()
     {
-        bool any = App.Instance.Config.Tasks.Any(t => t.IsSelected);
+        bool any = _visibleTasks.Any(t => t.IsSelected);
         CopySelectedButton.IsEnabled = any;
         EnableSelectedButton.IsEnabled = any;
         StopSelectedButton.IsEnabled = any;
@@ -252,7 +308,7 @@ public sealed partial class TasksPage : Page
 
     private void CopySelected()
     {
-        var selected = App.Instance.Config.Tasks.Where(t => t.IsSelected).ToList();
+        var selected = _visibleTasks.Where(t => t.IsSelected).ToList();
         if (selected.Count == 0) return;
         _ = CopySelectedAsync(selected);
     }
@@ -276,17 +332,17 @@ public sealed partial class TasksPage : Page
 
     private void EnableSelected_Click(object sender, RoutedEventArgs e)
     {
-        foreach (BackupTask task in App.Instance.Config.Tasks.Where(t => t.IsSelected)) task.IsEnabled = true;
+        foreach (BackupTask task in _visibleTasks.Where(t => t.IsSelected)) task.IsEnabled = true;
     }
 
     private void StopSelected_Click(object sender, RoutedEventArgs e)
     {
-        foreach (BackupTask task in App.Instance.Config.Tasks.Where(t => t.IsSelected)) task.IsEnabled = false;
+        foreach (BackupTask task in _visibleTasks.Where(t => t.IsSelected)) task.IsEnabled = false;
     }
 
     private async void DeleteSelected_Click(object sender, RoutedEventArgs e)
     {
-        var selected = App.Instance.Config.Tasks.Where(t => t.IsSelected).ToList();
+        var selected = _visibleTasks.Where(t => t.IsSelected).ToList();
         if (selected.Count == 0) return;
 
         ContentDialog dialog = new ContentDialog

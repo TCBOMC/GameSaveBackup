@@ -1,6 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
+using GameSaveBackup.Models;
 using GameSaveBackup.Pages;
 using GameSaveBackup.Services;
 using Microsoft.UI.Windowing;
@@ -19,6 +24,9 @@ public partial class MainWindow : Window
     private AppSettings _settings;
     private OverlappedPresenter _windowPresenter;
     private OverlappedPresenterState _windowState;
+    private readonly ObservableCollection<string> _scopeOptions = new ObservableCollection<string>();
+    private readonly HashSet<BackupTask> _watchedTasks = new HashSet<BackupTask>();
+    private string _taskFilter = string.Empty;
 
     public MainWindow()
     {
@@ -40,8 +48,53 @@ public partial class MainWindow : Window
         }
         ApplyTheme(_settings.Theme);
         ApplyNavigationStyle(_settings.NavigationStyle);
+        ScopeComboBox.ItemsSource = _scopeOptions;
+        RefreshScopeOptions();
+        foreach (BackupTask task in App.Instance.Config.Tasks)
+        {
+            task.PropertyChanged += ScopeTask_PropertyChanged;
+            _watchedTasks.Add(task);
+        }
+        App.Instance.Config.Tasks.CollectionChanged += ConfigTasks_CollectionChanged;
         RootFrame.Navigate(typeof(TasksPage));
         NavView.SelectedItem = TasksItem;
+    }
+
+    private void ConfigTasks_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        if (e.NewItems != null)
+        {
+            foreach (BackupTask task in e.NewItems.OfType<BackupTask>())
+            {
+                task.PropertyChanged -= ScopeTask_PropertyChanged;
+                task.PropertyChanged += ScopeTask_PropertyChanged;
+                _watchedTasks.Add(task);
+            }
+        }
+        if (e.OldItems != null)
+        {
+            foreach (BackupTask task in e.OldItems.OfType<BackupTask>())
+            {
+                task.PropertyChanged -= ScopeTask_PropertyChanged;
+                _watchedTasks.Remove(task);
+            }
+        }
+        RefreshScopeOptions();
+    }
+
+    private void ScopeTask_PropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(BackupTask.Name)) RefreshScopeOptions();
+    }
+
+    private void RefreshScopeOptions()
+    {
+        string selected = ScopeComboBox.SelectedItem as string;
+        _scopeOptions.Clear();
+        _scopeOptions.Add("全局");
+        foreach (BackupTask task in App.Instance.Config.Tasks) _scopeOptions.Add(task.Name);
+        if (selected != null && _scopeOptions.Contains(selected)) ScopeComboBox.SelectedItem = selected;
+        else ScopeComboBox.SelectedItem = "全局";
     }
 
     private void AdjustNavigationViewMargin(bool force = false)
@@ -126,6 +179,18 @@ public partial class MainWindow : Window
             _ => null
         };
         if (pageType != null && RootFrame.CurrentSourcePageType != pageType) RootFrame.Navigate(pageType);
+        bool isTasks = item.Tag?.ToString() == "Tasks";
+        bool isHome = item.Tag?.ToString() == "Home";
+        SearchBox.Visibility = isTasks ? Visibility.Visible : Visibility.Collapsed;
+        ScopeComboBox.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
+        if (isHome) RefreshScopeOptions();
+        if (isTasks && RootFrame.Content is TasksPage tasksPage) tasksPage.ApplyFilter(_taskFilter);
+    }
+
+    private void SearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        _taskFilter = sender.Text ?? string.Empty;
+        if (RootFrame.Content is TasksPage tasksPage) tasksPage.ApplyFilter(_taskFilter);
     }
 
     private void NavView_DisplayModeChanged(NavigationView sender, NavigationViewDisplayModeChangedEventArgs args)
