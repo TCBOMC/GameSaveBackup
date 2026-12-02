@@ -3,9 +3,10 @@ using System.IO;
 using System.Runtime.InteropServices;
 using GameSaveBackup.Pages;
 using GameSaveBackup.Services;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
+using Windows.Foundation;
 using Windows.Graphics;
 
 namespace GameSaveBackup;
@@ -16,22 +17,38 @@ public partial class MainWindow : Window
     private bool _subclassInstalled;
     private bool _closing;
     private AppSettings _settings;
+    private OverlappedPresenter _windowPresenter;
+    private OverlappedPresenterState _windowState;
 
     public MainWindow()
     {
         InitializeComponent();
         _settings = AppSettings.Load();
-        SetBackdrop();
         SetWindowIcon();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         AppWindow.Resize(new SizeInt32(1516, 1057));
         InstallMinSizeHook();
         Closed += MainWindow_Closed;
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            _windowPresenter = presenter;
+            _windowState = presenter.State;
+            AdjustNavigationViewMargin(true);
+            AppWindow.Changed += (_, _) => AdjustNavigationViewMargin();
+        }
         ApplyTheme(_settings.Theme);
         ApplyNavigationStyle(_settings.NavigationStyle);
         RootFrame.Navigate(typeof(TasksPage));
         NavView.SelectedItem = TasksItem;
+    }
+
+    private void AdjustNavigationViewMargin(bool force = false)
+    {
+        if (_windowPresenter == null || (_windowPresenter.State == _windowState && !force)) return;
+        NavView.Margin = _windowPresenter.State == OverlappedPresenterState.Maximized ? new Thickness(0, -1, 0, 0) : new Thickness(0, -2, 0, 0);
+        _windowState = _windowPresenter.State;
     }
 
     private void InstallMinSizeHook()
@@ -67,18 +84,6 @@ public partial class MainWindow : Window
         {
             _closing = true;
             App.Instance.ExitApp();
-        }
-    }
-
-    private void SetBackdrop()
-    {
-        try
-        {
-            SystemBackdrop = new MicaBackdrop();
-        }
-        catch (Exception ex)
-        {
-            AppLogger.Write("云母背景设置失败: " + ex.Message);
         }
     }
 
