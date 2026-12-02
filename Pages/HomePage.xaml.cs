@@ -23,11 +23,16 @@ public sealed partial class HomePage : Page
     private const string GlobalScope = "全局";
     private const double HourWidth = 40;
     private const int FlyDurationMs = 240;
+    private const double FlyPadding = 14;     // 飞行卡片内边距
+    private const double HomePadding = 12;    // 主页卡片内边距（HomePage.xaml）
+    private const double DetailPadding = 24;  // 详情卡片内边距（HomePage.xaml）
 
     private bool _isFlying;
     private Border _originCard;
     private Border _flyShell;
+    private TranslateTransform _flyContentTransform;
     private Border _flyIcon;
+    private Border _flyGap;
     private TextBlock _flyName;
     private StackPanel _flyHomeInfo;
     private StackPanel _flyDetailInfo;
@@ -432,11 +437,14 @@ public sealed partial class HomePage : Page
             Width = 56,
             Height = 56,
             CornerRadius = new CornerRadius(12),
-            Margin = new Thickness(0, 0, 16, 0),
             VerticalAlignment = VerticalAlignment.Center,
             Background = new ImageBrush { ImageSource = task.IconSource, Stretch = Stretch.UniformToFill }
         };
         Grid.SetColumn(_flyIcon, 0);
+
+        // 图标与文字的间距单独成列：主页 14、详情 24，动画两端各自贴合真实卡片
+        _flyGap = new Border { Width = 14 };
+        Grid.SetColumn(_flyGap, 1);
 
         // 字号动画让文字真实重排，不靠缩放放大位图
         _flyName = new TextBlock
@@ -469,19 +477,23 @@ public sealed partial class HomePage : Page
         StackPanel text = new StackPanel { VerticalAlignment = textAlign };
         text.Children.Add(_flyName);
         text.Children.Add(infoHost);
-        Grid.SetColumn(text, 1);
+        Grid.SetColumn(text, 2);
 
-        Grid content = new Grid();
+        // 内容整体做位移补偿飞行卡片与真实卡片的 Padding 差，只平移不缩放
+        _flyContentTransform = new TranslateTransform();
+        Grid content = new Grid { RenderTransform = _flyContentTransform };
+        content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         content.Children.Add(_flyIcon);
+        content.Children.Add(_flyGap);
         content.Children.Add(text);
 
         _flyShell = new Border
         {
             Width = homeRect.Width,
             Height = homeRect.Height,
-            Padding = new Thickness(14),
+            Padding = new Thickness(FlyPadding),
             Background = cardBg,
             BorderBrush = cardBorder,
             BorderThickness = new Thickness(1),
@@ -507,7 +519,14 @@ public sealed partial class HomePage : Page
         double endIcon = forward ? 120 : 56;
         double startFont = forward ? 14 : 24;
         double endFont = forward ? 24 : 14;
+        // 飞行卡片 Padding=14，主页 12、详情 24；内容整体平移差值，切换回真实卡片时图标不跳
+        double startShift = forward ? HomePadding - FlyPadding : DetailPadding - FlyPadding;
+        double endShift = forward ? DetailPadding - FlyPadding : HomePadding - FlyPadding;
+        double startGap = forward ? 14 : 24;
+        double endGap = forward ? 24 : 14;
 
+        _flyContentTransform.X = startShift;
+        _flyGap.Width = startGap;
         _flyShell.Width = forward ? homeRect.Width : detailRect.Width;
         _flyShell.Height = forward ? homeRect.Height : detailRect.Height;
         Canvas.SetLeft(_flyShell, startX);
@@ -528,6 +547,8 @@ public sealed partial class HomePage : Page
         AddFlyAnimation(storyboard, _flyIcon, "Width", startIcon, endIcon, duration, ease);
         AddFlyAnimation(storyboard, _flyIcon, "Height", startIcon, endIcon, duration, ease);
         AddFlyAnimation(storyboard, _flyName, "FontSize", startFont, endFont, duration, ease);
+        AddFlyAnimation(storyboard, _flyContentTransform, "X", startShift, endShift, duration, ease);
+        AddFlyAnimation(storyboard, _flyGap, "Width", startGap, endGap, duration, ease);
 
         Duration crossDuration = new Duration(TimeSpan.FromMilliseconds(110));
         TimeSpan crossBegin = TimeSpan.FromMilliseconds(75);
@@ -541,7 +562,7 @@ public sealed partial class HomePage : Page
         storyboard.Begin();
     }
 
-    private static void AddFlyAnimation(Storyboard storyboard, UIElement target, string path, double from, double to, Duration duration, EasingFunctionBase ease, TimeSpan? beginTime = null)
+    private static void AddFlyAnimation(Storyboard storyboard, DependencyObject target, string path, double from, double to, Duration duration, EasingFunctionBase ease, TimeSpan? beginTime = null)
     {
         // Width/Height/FontSize/Canvas.Left 都是依赖属性，必须显式允许依赖动画才会生效
         DoubleAnimation animation = new DoubleAnimation { From = from, To = to, Duration = duration, EnableDependentAnimation = true };
@@ -557,7 +578,9 @@ public sealed partial class HomePage : Page
         FlyCanvas.Visibility = Visibility.Collapsed;
         FlyCanvas.Children.Clear();
         _flyShell = null;
+        _flyContentTransform = null;
         _flyIcon = null;
+        _flyGap = null;
         _flyName = null;
         _flyHomeInfo = null;
         _flyDetailInfo = null;
