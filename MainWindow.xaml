@@ -12,6 +12,7 @@
         </Grid.Resources>
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="A" Modifiers="Control" Invoked="SelectAll_Invoked" />
+            <KeyboardAccelerator Key="C" Modifiers="Control" Invoked="CopySelected_Invoked" />
         </Grid.KeyboardAccelerators>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -25,6 +26,7 @@
                     <TextBlock Text="每分钟检查一次文件哈希，内容有变化时自动生成备份" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,6,0,0" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="8">
+                    <Button x:Name="CopySelectedButton" Content="复制最新副本" Click="CopySelected_Click" IsEnabled="False" />
                     <Button x:Name="EnableSelectedButton" Content="开启" Click="EnableSelected_Click" IsEnabled="False" />
                     <Button x:Name="StopSelectedButton" Content="停止" Click="StopSelected_Click" IsEnabled="False" />
                     <Button x:Name="DeleteSelectedButton" Content="删除" Click="DeleteSelected_Click" IsEnabled="False" Background="#C42B1C" Foreground="White" BorderBrush="#C42B1C" />

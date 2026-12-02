@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using GameSaveBackup.Models;
 using GameSaveBackup.Services;
 using Microsoft.UI.Input;
@@ -299,9 +301,46 @@ public partial class MainWindow : Window
     private void UpdateSelectionButtons()
     {
         bool any = App.Instance.Config.Tasks.Any(t => t.IsSelected);
+        CopySelectedButton.IsEnabled = any;
         EnableSelectedButton.IsEnabled = any;
         StopSelectedButton.IsEnabled = any;
         DeleteSelectedButton.IsEnabled = any;
+    }
+
+    private void CopySelected_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (!CopySelectedButton.IsEnabled) return;
+        CopySelected();
+        args.Handled = true;
+    }
+
+    private void CopySelected_Click(object sender, RoutedEventArgs e)
+    {
+        CopySelected();
+    }
+
+    private void CopySelected()
+    {
+        var selected = App.Instance.Config.Tasks.Where(t => t.IsSelected).ToList();
+        if (selected.Count == 0) return;
+        _ = CopySelectedAsync(selected);
+    }
+
+    private async Task CopySelectedAsync(List<BackupTask> selected)
+    {
+        bool ok = await ClipboardCopyService.CopyAsync(selected);
+        string message = ok
+            ? (selected.Count == 1 ? "已复制该任务的最新副本到剪贴板" : "已复制 " + selected.Count + " 个任务的文件夹到剪贴板")
+            : "没有找到可复制的副本";
+        ContentDialog dialog = new ContentDialog
+        {
+            Title = "复制最新副本",
+            Content = message,
+            CloseButtonText = "确定",
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = Content.XamlRoot
+        };
+        await dialog.ShowAsync();
     }
 
     private void EnableSelected_Click(object sender, RoutedEventArgs e)
