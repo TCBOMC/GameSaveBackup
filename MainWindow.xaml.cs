@@ -28,6 +28,7 @@ public partial class MainWindow : Window
     private readonly HashSet<BackupTask> _watchedTasks = new HashSet<BackupTask>();
     private string _taskFilter = string.Empty;
     private HomePage _homePage;
+    private bool _suppressScopeApply;
 
     public MainWindow()
     {
@@ -79,11 +80,14 @@ public partial class MainWindow : Window
 
     private void HomePage_RequestGlobalScope()
     {
+        _suppressScopeApply = true;
         ScopeComboBox.SelectedItem = "全局";
+        _suppressScopeApply = false;
     }
 
     private void ScopeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (_suppressScopeApply) return;
         string scope = ScopeComboBox.SelectedItem as string;
         if (!string.IsNullOrEmpty(scope)) _homePage?.ApplyScope(scope);
     }

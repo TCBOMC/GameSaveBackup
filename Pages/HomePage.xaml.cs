@@ -11,6 +11,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Charts;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
+using Windows.Foundation;
 using Windows.UI;
 using ChartSamples = Microsoft.UI.Xaml.Controls.Charts.Samples;
 
@@ -20,6 +22,15 @@ public sealed partial class HomePage : Page
 {
     private const string GlobalScope = "全局";
     private const double HourWidth = 40;
+    private const int FlyDurationMs = 240;
+
+    private bool _isFlying;
+    private Border _originCard;
+    private Border _flyShell;
+    private Border _flyIcon;
+    private TextBlock _flyName;
+    private StackPanel _flyHomeInfo;
+    private StackPanel _flyDetailInfo;
 
     private static readonly Color[] Palette =
     {
@@ -254,9 +265,12 @@ public sealed partial class HomePage : Page
     {
         try
         {
+            bool animate = GlobalView.Visibility == Visibility.Visible && !_isFlying;
+            Border sourceCard = animate ? FindCard(task) : null;
+            Rect sourceRect = sourceCard != null ? GetRelativeBounds(sourceCard, RootGrid) : default;
+
             _detailTask = task;
-            GlobalView.Visibility = Visibility.Collapsed;
-            DetailView.Visibility = Visibility.Visible;
+            _originCard = sourceCard;
 
             DetailIconBrush.ImageSource = task.IconSource;
             DetailName.Text = task.Name;
@@ -269,6 +283,36 @@ public sealed partial class HomePage : Page
             DateTime? last = copies.Count == 0 ? (DateTime?)null : copies.Max(c => c.Time);
             DetailLast.Text = last.HasValue ? last.Value.ToString("yyyy-MM-dd HH:mm") : "暂无备份";
 
+            if (animate && sourceCard != null && sourceRect.Width > 0)
+            {
+                DetailView.Visibility = Visibility.Visible;
+                DetailView.UpdateLayout();
+                DetailView.ChangeView(null, 0, null, true);
+                Rect detailRect = GetRelativeBounds(DetailCard, RootGrid);
+                if (detailRect.Width > 0)
+                {
+                    GlobalView.Visibility = Visibility.Collapsed;
+                    DetailContent.Opacity = 0;
+                    DetailCard.Visibility = Visibility.Collapsed;
+                    _isFlying = true;
+                    CreateFlyCard(task, sourceRect, detailRect, copies.Count.ToString(), DetailLast.Text);
+                    StartFly(sourceRect, detailRect, true, () =>
+                    {
+                        FinishFly();
+                        DetailContent.Opacity = 1;
+                        DetailCard.Visibility = Visibility.Visible;
+                        DetailView.UpdateLayout();
+                        BuildFileChart(task, copies);
+                        BuildFileTimeline(task, copies);
+                    });
+                    return;
+                }
+            }
+
+            GlobalView.Visibility = Visibility.Collapsed;
+            DetailView.Visibility = Visibility.Visible;
+            DetailContent.Opacity = 1;
+            DetailCard.Visibility = Visibility.Visible;
             DetailView.UpdateLayout();
             BuildFileChart(task, copies);
             BuildFileTimeline(task, copies);
@@ -293,12 +337,227 @@ public sealed partial class HomePage : Page
 
     private void Card_Tapped(object sender, TappedRoutedEventArgs e)
     {
-        if (sender is Border border && border.DataContext is TaskRow row) TaskCardClicked?.Invoke(row.Task);
+        if (sender is Border border && border.DataContext is TaskRow row)
+        {
+            _originCard = border;
+            TaskCardClicked?.Invoke(row.Task);
+        }
     }
 
     private void BackButton_Click(object sender, RoutedEventArgs e)
     {
-        RequestGlobalScope?.Invoke();
+        if (_isFlying) return;
+        if (_detailTask == null || DetailView.Visibility != Visibility.Visible)
+        {
+            RequestGlobalScope?.Invoke();
+            return;
+        }
+
+        BackupTask task = _detailTask;
+        Rect detailRect = GetRelativeBounds(DetailCard, RootGrid);
+        DetailContent.Opacity = 0;
+        GlobalView.Visibility = Visibility.Visible;
+        RootGrid.UpdateLayout();
+
+        Border target = FindCard(task);
+        if (target == null || detailRect.Width <= 0)
+        {
+            DetailView.Visibility = Visibility.Collapsed;
+            DetailContent.Opacity = 1;
+            RequestGlobalScope?.Invoke();
+            return;
+        }
+
+        Rect homeRect = GetRelativeBounds(target, RootGrid);
+        target.Opacity = 0;
+        DetailView.Visibility = Visibility.Collapsed;
+        _isFlying = true;
+        CreateFlyCard(task, homeRect, detailRect, DetailCopies.Text, DetailLast.Text);
+        StartFly(detailRect, homeRect, false, () =>
+        {
+            target.Opacity = 1;
+            FinishFly();
+            DetailContent.Opacity = 1;
+            DetailCard.Visibility = Visibility.Visible;
+            _detailTask = null;
+            _originCard = null;
+            RequestGlobalScope?.Invoke();
+        });
+    }
+
+    private static Rect GetRelativeBounds(FrameworkElement element, UIElement relativeTo)
+    {
+        GeneralTransform transform = element.TransformToVisual(relativeTo);
+        Point point = transform.TransformPoint(new Point(0, 0));
+        return new Rect((float)point.X, (float)point.Y, (float)element.ActualWidth, (float)element.ActualHeight);
+    }
+
+    private Border FindCard(BackupTask task)
+    {
+        if (_originCard != null && _originCard.DataContext is TaskRow origin && origin.Task == task) return _originCard;
+        for (int i = 0; i < TaskCards.Items.Count; i++)
+        {
+            if (TaskCards.ContainerFromIndex(i) is UIElement container)
+            {
+                Border found = FindCardBorder(container, task);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static Border FindCardBorder(DependencyObject node, BackupTask task)
+    {
+        if (node is Border border && border.DataContext is TaskRow row && row.Task == task) return border;
+        int count = VisualTreeHelper.GetChildrenCount(node);
+        for (int i = 0; i < count; i++)
+        {
+            Border found = FindCardBorder(VisualTreeHelper.GetChild(node, i), task);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    /// <summary>飞行卡片：单一元素结构，位置/尺寸/图标/字号各自做真实属性动画，不做整卡位图缩放。</summary>
+    private void CreateFlyCard(BackupTask task, Rect homeRect, Rect detailRect, string copiesText, string lastText)
+    {
+        Brush cardBg = Application.Current.Resources["CardBackgroundFillColorDefaultBrush"] as Brush ?? new SolidColorBrush(Color.FromArgb(255, 243, 243, 243));
+        Brush cardBorder = Application.Current.Resources["CardStrokeColorDefaultBrush"] as Brush ?? new SolidColorBrush(Color.FromArgb(255, 220, 220, 220));
+        Brush secondary = Application.Current.Resources["TextFillColorSecondaryBrush"] as Brush ?? new SolidColorBrush(Color.FromArgb(255, 100, 100, 100));
+        Brush primary = Application.Current.Resources["TextFillColorPrimaryBrush"] as Brush ?? new SolidColorBrush(Color.FromArgb(255, 20, 20, 20));
+
+        // 图标等比填充，尺寸动画时按新边界重新绘制，不会被拉变形
+        _flyIcon = new Border
+        {
+            Width = 56,
+            Height = 56,
+            CornerRadius = new CornerRadius(12),
+            Margin = new Thickness(0, 0, 16, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Background = new ImageBrush { ImageSource = task.IconSource, Stretch = Stretch.UniformToFill }
+        };
+        Grid.SetColumn(_flyIcon, 0);
+
+        // 字号动画让文字真实重排，不靠缩放放大位图
+        _flyName = new TextBlock
+        {
+            Text = task.Name,
+            FontSize = 14,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = primary,
+            VerticalAlignment = VerticalAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis
+        };
+
+        _flyHomeInfo = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
+        _flyHomeInfo.Children.Add(new TextBlock { Text = "最近 " + lastText, FontSize = 12, Foreground = secondary });
+        _flyHomeInfo.Children.Add(new TextBlock { Text = copiesText + " 份副本", FontSize = 12, Foreground = secondary });
+
+        _flyDetailInfo = new StackPanel { Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Opacity = 0 };
+        _flyDetailInfo.Children.Add(new TextBlock { Text = "备份目录：" + task.BackupFolderPath, FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
+        _flyDetailInfo.Children.Add(new TextBlock { Text = "存档文件：" + string.Join("、", task.Files.Select(f => Path.GetFileName(f.Path))), FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
+        _flyDetailInfo.Children.Add(new TextBlock { Text = "副本数：" + copiesText + "  最近备份：" + lastText, FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
+
+        Grid infoHost = new Grid();
+        infoHost.Children.Add(_flyHomeInfo);
+        infoHost.Children.Add(_flyDetailInfo);
+
+        StackPanel text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        text.Children.Add(_flyName);
+        text.Children.Add(infoHost);
+        Grid.SetColumn(text, 1);
+
+        Grid content = new Grid();
+        content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        content.Children.Add(_flyIcon);
+        content.Children.Add(text);
+
+        _flyShell = new Border
+        {
+            Width = homeRect.Width,
+            Height = homeRect.Height,
+            Padding = new Thickness(14),
+            Background = cardBg,
+            BorderBrush = cardBorder,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8),
+            Child = content,
+            IsHitTestVisible = false
+        };
+
+        FlyCanvas.Children.Clear();
+        FlyCanvas.Children.Add(_flyShell);
+        FlyCanvas.Visibility = Visibility.Visible;
+    }
+
+    private void StartFly(Rect from, Rect to, bool forward, Action onDone)
+    {
+        Rect detailRect = forward ? to : from;
+        Rect homeRect = forward ? from : to;
+        double startX = forward ? homeRect.X : detailRect.X;
+        double startY = forward ? homeRect.Y : detailRect.Y;
+        double endX = forward ? detailRect.X : homeRect.X;
+        double endY = forward ? detailRect.Y : homeRect.Y;
+        double startIcon = forward ? 56 : 120;
+        double endIcon = forward ? 120 : 56;
+        double startFont = forward ? 14 : 24;
+        double endFont = forward ? 24 : 14;
+
+        _flyShell.Width = forward ? homeRect.Width : detailRect.Width;
+        _flyShell.Height = forward ? homeRect.Height : detailRect.Height;
+        Canvas.SetLeft(_flyShell, startX);
+        Canvas.SetTop(_flyShell, startY);
+        _flyIcon.Width = startIcon;
+        _flyIcon.Height = startIcon;
+        _flyName.FontSize = startFont;
+        _flyHomeInfo.Opacity = forward ? 1 : 0;
+        _flyDetailInfo.Opacity = forward ? 0 : 1;
+
+        Storyboard storyboard = new Storyboard();
+        Duration duration = new Duration(TimeSpan.FromMilliseconds(FlyDurationMs));
+        CubicEase ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        AddFlyAnimation(storyboard, _flyShell, "(Canvas.Left)", startX, endX, duration, ease);
+        AddFlyAnimation(storyboard, _flyShell, "(Canvas.Top)", startY, endY, duration, ease);
+        AddFlyAnimation(storyboard, _flyShell, "Width", forward ? homeRect.Width : detailRect.Width, forward ? detailRect.Width : homeRect.Width, duration, ease);
+        AddFlyAnimation(storyboard, _flyShell, "Height", forward ? homeRect.Height : detailRect.Height, forward ? detailRect.Height : homeRect.Height, duration, ease);
+        AddFlyAnimation(storyboard, _flyIcon, "Width", startIcon, endIcon, duration, ease);
+        AddFlyAnimation(storyboard, _flyIcon, "Height", startIcon, endIcon, duration, ease);
+        AddFlyAnimation(storyboard, _flyName, "FontSize", startFont, endFont, duration, ease);
+
+        Duration crossDuration = new Duration(TimeSpan.FromMilliseconds(110));
+        TimeSpan crossBegin = TimeSpan.FromMilliseconds(75);
+        AddFlyAnimation(storyboard, _flyHomeInfo, "(UIElement.Opacity)", forward ? 1 : 0, forward ? 0 : 1, crossDuration, null, crossBegin);
+        AddFlyAnimation(storyboard, _flyDetailInfo, "(UIElement.Opacity)", forward ? 0 : 1, forward ? 1 : 0, crossDuration, null, crossBegin);
+
+        storyboard.Completed += (_, _) =>
+        {
+            onDone?.Invoke();
+        };
+        storyboard.Begin();
+    }
+
+    private static void AddFlyAnimation(Storyboard storyboard, UIElement target, string path, double from, double to, Duration duration, EasingFunctionBase ease, TimeSpan? beginTime = null)
+    {
+        // Width/Height/FontSize/Canvas.Left 都是依赖属性，必须显式允许依赖动画才会生效
+        DoubleAnimation animation = new DoubleAnimation { From = from, To = to, Duration = duration, EnableDependentAnimation = true };
+        if (ease != null) animation.EasingFunction = ease;
+        if (beginTime.HasValue) animation.BeginTime = beginTime.Value;
+        Storyboard.SetTarget(animation, target);
+        Storyboard.SetTargetProperty(animation, path);
+        storyboard.Children.Add(animation);
+    }
+
+    private void FinishFly()
+    {
+        FlyCanvas.Visibility = Visibility.Collapsed;
+        FlyCanvas.Children.Clear();
+        _flyShell = null;
+        _flyIcon = null;
+        _flyName = null;
+        _flyHomeInfo = null;
+        _flyDetailInfo = null;
+        _isFlying = false;
     }
 
     private static Brush HexBrush(string hex)
