@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
-using System.Text;
 using System.Threading;
 using GameSaveBackup.Models;
 
@@ -77,19 +76,15 @@ public sealed class BackupEngine
             string directory = Path.Combine(task.BackupFolderPath, SanitizeFileName(fileName));
             Directory.CreateDirectory(directory);
 
-            string baseName = Path.GetFileNameWithoutExtension(fileName);
-            string extension = Path.GetExtension(fileName).TrimStart('.');
-            string stamp = DateTime.Now.ToString("yy:MM:dd-HH:mm:ss").Replace(':', '-');
-            string newName = baseName + "-" + stamp + (string.IsNullOrEmpty(extension) ? string.Empty : "." + extension);
-            newName = SanitizeFileName(newName);
+            DateTime now = DateTime.Now;
+            string newName = BackupPaths.BuildBackupName(fileName, now);
             string target = Path.Combine(directory, newName);
 
             int sequence = 1;
             while (File.Exists(target))
             {
-                string sequenceName = baseName + "-" + stamp + "-" + sequence + (string.IsNullOrEmpty(extension) ? string.Empty : "." + extension);
-                target = Path.Combine(directory, SanitizeFileName(sequenceName));
-                sequence++;
+                newName = BackupPaths.BuildBackupName(fileName, now, sequence++);
+                target = Path.Combine(directory, newName);
             }
 
             File.Copy(entry.Path, target, false);
@@ -111,7 +106,7 @@ public sealed class BackupEngine
         string[] files = Directory.GetFiles(directory);
         if (files.Length <= maxBackups) return;
         string[] oldest = files
-            .OrderBy(path => ParseBackupSortKey(path), StringComparer.OrdinalIgnoreCase)
+            .OrderBy(path => BackupPaths.ParseBackupSortKey(path), StringComparer.OrdinalIgnoreCase)
             .Take(files.Length - maxBackups)
             .ToArray();
         foreach (string path in oldest)
@@ -128,27 +123,6 @@ public sealed class BackupEngine
         }
     }
 
-    private static string ParseBackupSortKey(string path)
-    {
-        string name = Path.GetFileNameWithoutExtension(path);
-        System.Text.RegularExpressions.Match match = System.Text.RegularExpressions.Regex.Match(name, @"-(\d{2}-\d{2}-\d{2}-\d{2}-\d{2})-(\d{2})(?:-(\d+))?$");
-        if (match.Success)
-        {
-            return match.Groups[1].Value + "-" + match.Groups[2].Value + "|" + PadSequence(match.Groups[3].Value);
-        }
-        match = System.Text.RegularExpressions.Regex.Match(name, @"-(\d{2}-\d{2}-\d{2}-\d{2}-\d{2})(?:-(\d+))?$");
-        if (match.Success)
-        {
-            return match.Groups[1].Value + "-00|" + PadSequence(match.Groups[2].Value);
-        }
-        return "~" + name;
-    }
-
-    private static string PadSequence(string value)
-    {
-        return (string.IsNullOrEmpty(value) ? "0" : value).PadLeft(6, '0');
-    }
-
     private static string ComputeHash(string path)
     {
         using FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
@@ -157,12 +131,6 @@ public sealed class BackupEngine
 
     private static string SanitizeFileName(string name)
     {
-        char[] invalid = Path.GetInvalidFileNameChars();
-        StringBuilder builder = new StringBuilder(name.Length);
-        foreach (char c in name)
-        {
-            builder.Append(Array.IndexOf(invalid, c) >= 0 || c < 32 ? '-' : c);
-        }
-        return builder.ToString().Trim(' ', '.');
+        return BackupPaths.SanitizeFileName(name);
     }
 }

@@ -44,7 +44,11 @@ internal static class FrontendBootstrap
         }
 
         AppConfig config = new AppConfig();
-        foreach (BackupTask task in response.Tasks ?? new List<BackupTask>()) config.Tasks.Add(task);
+        foreach (BackupTask task in response.Tasks ?? new List<BackupTask>())
+        {
+            if (response.BackupCopies != null && response.BackupCopies.TryGetValue(task.Id, out int copies)) task.BackupCopies = copies;
+            config.Tasks.Add(task);
+        }
         configVersion = response.ConfigVersion;
         return config;
     }

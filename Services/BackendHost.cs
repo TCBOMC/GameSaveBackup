@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -74,7 +75,12 @@ internal static class BackendHost
                 case IpcProtocol.Ping:
                     return Task.FromResult(new IpcProtocol.Response { Ok = true, ConfigVersion = version.Value });
                 case IpcProtocol.GetTasks:
-                    lock (sync) return Task.FromResult(new IpcProtocol.Response { Ok = true, Tasks = config.Tasks.ToList(), ConfigVersion = version.Value });
+                    lock (sync)
+                    {
+                        Dictionary<string, int> copies = new Dictionary<string, int>();
+                        foreach (BackupTask task in config.Tasks) copies[task.Id] = BackupPaths.CountCopies(task);
+                        return Task.FromResult(new IpcProtocol.Response { Ok = true, Tasks = config.Tasks.ToList(), ConfigVersion = version.Value, BackupCopies = copies });
+                    }
                 case IpcProtocol.SetTasks:
                     lock (sync)
                     {
@@ -87,7 +93,9 @@ internal static class BackendHost
                         store.Save(config);
                         version.Bump();
                     }
-                    return Task.FromResult(new IpcProtocol.Response { Ok = true, ConfigVersion = version.Value });
+                    Dictionary<string, int> savedCopies = new Dictionary<string, int>();
+                    foreach (BackupTask task in config.Tasks) savedCopies[task.Id] = BackupPaths.CountCopies(task);
+                    return Task.FromResult(new IpcProtocol.Response { Ok = true, ConfigVersion = version.Value, BackupCopies = savedCopies });
                 case IpcProtocol.ToggleTask:
                     ToggleTask(request.Id, config, store, sync, version);
                     return Task.FromResult(new IpcProtocol.Response { Ok = true, ConfigVersion = version.Value });

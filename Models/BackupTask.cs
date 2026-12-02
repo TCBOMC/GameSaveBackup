@@ -18,6 +18,7 @@ public class BackupTask : INotifyPropertyChanged
     private bool _isEnabled;
     private int _maxBackups = 60;
     private bool _isSelected;
+    private int _backupCopies;
     private ImageSource _iconSource;
 
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
@@ -64,6 +65,13 @@ public class BackupTask : INotifyPropertyChanged
     {
         get => _isSelected;
         set { if (_isSelected == value) return; _isSelected = value; OnPropertyChanged(); }
+    }
+
+    [JsonIgnore]
+    public int BackupCopies
+    {
+        get => _backupCopies;
+        set { if (_backupCopies == value) return; _backupCopies = value; OnPropertyChanged(); }
     }
 
     [JsonIgnore]

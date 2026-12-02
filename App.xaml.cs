@@ -118,7 +118,11 @@ public partial class App : Application
             };
             IpcProtocol.Response response = await Task.Run(() => _client.Send(request));
             if (!response.Ok) AppLogger.Write("保存配置到后端失败: " + response.Error);
-            else _knownConfigVersion = response.ConfigVersion;
+            else
+            {
+                _knownConfigVersion = response.ConfigVersion;
+                ApplyBackupCopies(response.BackupCopies);
+            }
         }
         catch (Exception ex)
         {
@@ -171,6 +175,7 @@ public partial class App : Application
                 return;
             }
             ApplyRemoteTasks(response.Tasks ?? new List<BackupTask>());
+            ApplyBackupCopies(response.BackupCopies);
             _knownConfigVersion = response.ConfigVersion;
             AppLogger.Write("前端已同步后端配置变更，版本: " + response.ConfigVersion);
         }
@@ -212,6 +217,16 @@ public partial class App : Application
         finally
         {
             _applyingRemote = false;
+        }
+    }
+
+    private void ApplyBackupCopies(Dictionary<string, int> copies)
+    {
+        if (copies == null) return;
+        foreach (BackupTask task in Config.Tasks)
+        {
+            if (copies.TryGetValue(task.Id, out int count)) task.BackupCopies = count;
+            else task.BackupCopies = 0;
         }
     }
 
