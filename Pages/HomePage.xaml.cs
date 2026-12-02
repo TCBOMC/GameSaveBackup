@@ -26,12 +26,14 @@ public sealed partial class HomePage : Page
     private const double FlyPadding = 14;     // 飞行卡片内边距
     private const double HomePadding = 12;    // 主页卡片内边距（HomePage.xaml）
     private const double DetailPadding = 24;  // 详情卡片内边距（HomePage.xaml）
+    private const double HomeIconRadius = 11;    // 主页卡片图标圆角（HomePage.xaml）
+    private const double DetailIconRadius = 20;  // 详情卡片图标圆角（HomePage.xaml）
 
     private bool _isFlying;
     private Border _originCard;
     private Border _flyShell;
     private TranslateTransform _flyContentTransform;
-    private Border _flyIcon;
+    private Microsoft.UI.Xaml.Shapes.Rectangle _flyIcon;
     private Border _flyGap;
     private TextBlock _flyName;
     private Border _flyTextGap;       // 标题与详细信息之间的间距（主页3 / 详情8）
@@ -434,13 +436,16 @@ public sealed partial class HomePage : Page
         Brush primary = Application.Current.Resources["TextFillColorPrimaryBrush"] as Brush ?? new SolidColorBrush(Color.FromArgb(255, 20, 20, 20));
 
         // 图标等比填充，尺寸动画时按新边界重新绘制，不会被拉变形
-        _flyIcon = new Border
+        // 用 Rectangle 的 RadiusX/RadiusY 承载圆角，这两个是 double 属性，Storyboard 可直接驱动
+        double initialRadius = forward ? HomeIconRadius : DetailIconRadius;
+        _flyIcon = new Microsoft.UI.Xaml.Shapes.Rectangle
         {
             Width = 56,
             Height = 56,
-            CornerRadius = new CornerRadius(12),
+            RadiusX = initialRadius,
+            RadiusY = initialRadius,
             VerticalAlignment = VerticalAlignment.Center,
-            Background = new ImageBrush { ImageSource = task.IconSource, Stretch = Stretch.UniformToFill }
+            Fill = new ImageBrush { ImageSource = task.IconSource, Stretch = Stretch.UniformToFill }
         };
         Grid.SetColumn(_flyIcon, 0);
 
@@ -522,6 +527,8 @@ public sealed partial class HomePage : Page
         double endY = forward ? detailRect.Y : homeRect.Y;
         double startIcon = forward ? 56 : 120;
         double endIcon = forward ? 120 : 56;
+        double startRadius = forward ? HomeIconRadius : DetailIconRadius;
+        double endRadius = forward ? DetailIconRadius : HomeIconRadius;
         double startFont = forward ? 14 : 24;
         double endFont = forward ? 24 : 14;
         // 飞行卡片 Padding=14，主页 12、详情 24；内容整体平移差值，切换回真实卡片时图标不跳
@@ -544,6 +551,8 @@ public sealed partial class HomePage : Page
         Canvas.SetTop(_flyShell, startY);
         _flyIcon.Width = startIcon;
         _flyIcon.Height = startIcon;
+        _flyIcon.RadiusX = startRadius;
+        _flyIcon.RadiusY = startRadius;
         _flyName.FontSize = startFont;
         _flyHomeInfo.Opacity = forward ? 1 : 0;
         _flyDetailInfo.Opacity = forward ? 0 : 1;
@@ -557,6 +566,8 @@ public sealed partial class HomePage : Page
         AddFlyAnimation(storyboard, _flyShell, "Height", forward ? homeRect.Height : detailRect.Height, forward ? detailRect.Height : homeRect.Height, duration, ease);
         AddFlyAnimation(storyboard, _flyIcon, "Width", startIcon, endIcon, duration, ease);
         AddFlyAnimation(storyboard, _flyIcon, "Height", startIcon, endIcon, duration, ease);
+        AddFlyAnimation(storyboard, _flyIcon, "RadiusX", startRadius, endRadius, duration, ease);
+        AddFlyAnimation(storyboard, _flyIcon, "RadiusY", startRadius, endRadius, duration, ease);
         AddFlyAnimation(storyboard, _flyName, "FontSize", startFont, endFont, duration, ease);
         AddFlyAnimation(storyboard, _flyContentTransform, "X", startShift, endShift, duration, ease);
         AddFlyAnimation(storyboard, _flyGap, "Width", startGap, endGap, duration, ease);
