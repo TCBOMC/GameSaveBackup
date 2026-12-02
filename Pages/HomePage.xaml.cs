@@ -295,7 +295,7 @@ public sealed partial class HomePage : Page
                     DetailContent.Opacity = 0;
                     DetailCard.Visibility = Visibility.Collapsed;
                     _isFlying = true;
-                    CreateFlyCard(task, sourceRect, detailRect, copies.Count.ToString(), DetailLast.Text);
+                    CreateFlyCard(task, sourceRect, detailRect, copies.Count.ToString(), DetailLast.Text, true);
                     StartFly(sourceRect, detailRect, true, () =>
                     {
                         FinishFly();
@@ -372,7 +372,7 @@ public sealed partial class HomePage : Page
         target.Opacity = 0;
         DetailView.Visibility = Visibility.Collapsed;
         _isFlying = true;
-        CreateFlyCard(task, homeRect, detailRect, DetailCopies.Text, DetailLast.Text);
+        CreateFlyCard(task, homeRect, detailRect, DetailCopies.Text, DetailLast.Text, false);
         StartFly(detailRect, homeRect, false, () =>
         {
             target.Opacity = 1;
@@ -419,7 +419,7 @@ public sealed partial class HomePage : Page
     }
 
     /// <summary>飞行卡片：单一元素结构，位置/尺寸/图标/字号各自做真实属性动画，不做整卡位图缩放。</summary>
-    private void CreateFlyCard(BackupTask task, Rect homeRect, Rect detailRect, string copiesText, string lastText)
+    private void CreateFlyCard(BackupTask task, Rect homeRect, Rect detailRect, string copiesText, string lastText, bool forward)
     {
         Brush cardBg = Application.Current.Resources["CardBackgroundFillColorDefaultBrush"] as Brush ?? new SolidColorBrush(Color.FromArgb(255, 243, 243, 243));
         Brush cardBorder = Application.Current.Resources["CardStrokeColorDefaultBrush"] as Brush ?? new SolidColorBrush(Color.FromArgb(255, 220, 220, 220));
@@ -449,11 +449,13 @@ public sealed partial class HomePage : Page
             TextTrimming = TextTrimming.CharacterEllipsis
         };
 
-        _flyHomeInfo = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
+        // 返回主页时卡片高度收缩，标题改为顶部锚定，避免被 3 行详细信息挤出可视区
+        VerticalAlignment infoAlign = forward ? VerticalAlignment.Center : VerticalAlignment.Top;
+        _flyHomeInfo = new StackPanel { Spacing = 3, VerticalAlignment = infoAlign };
         _flyHomeInfo.Children.Add(new TextBlock { Text = "最近 " + lastText, FontSize = 12, Foreground = secondary });
         _flyHomeInfo.Children.Add(new TextBlock { Text = copiesText + " 份副本", FontSize = 12, Foreground = secondary });
 
-        _flyDetailInfo = new StackPanel { Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Opacity = 0 };
+        _flyDetailInfo = new StackPanel { Spacing = 8, VerticalAlignment = infoAlign, Opacity = 0 };
         _flyDetailInfo.Children.Add(new TextBlock { Text = "备份目录：" + task.BackupFolderPath, FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
         _flyDetailInfo.Children.Add(new TextBlock { Text = "存档文件：" + string.Join("、", task.Files.Select(f => Path.GetFileName(f.Path))), FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
         _flyDetailInfo.Children.Add(new TextBlock { Text = "副本数：" + copiesText + "  最近备份：" + lastText, FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
@@ -462,7 +464,9 @@ public sealed partial class HomePage : Page
         infoHost.Children.Add(_flyHomeInfo);
         infoHost.Children.Add(_flyDetailInfo);
 
-        StackPanel text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        // 返回时标题顶部锚定：即使空间不足也优先完整显示标题，超出的详细信息由卡片裁掉
+        VerticalAlignment textAlign = forward ? VerticalAlignment.Center : VerticalAlignment.Top;
+        StackPanel text = new StackPanel { VerticalAlignment = textAlign };
         text.Children.Add(_flyName);
         text.Children.Add(infoHost);
         Grid.SetColumn(text, 1);
