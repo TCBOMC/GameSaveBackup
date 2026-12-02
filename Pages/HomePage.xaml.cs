@@ -558,10 +558,17 @@ public sealed partial class HomePage : Page
         _flyDetailInfo.Opacity = forward ? 0 : 1;
 
         Storyboard storyboard = new Storyboard();
-        Duration duration = new Duration(TimeSpan.FromMilliseconds(FlyDurationMs));
-        CubicEase ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        AddFlyAnimation(storyboard, _flyShell, "(Canvas.Left)", startX, endX, duration, ease);
-        AddFlyAnimation(storyboard, _flyShell, "(Canvas.Top)", startY, endY, duration, ease);
+        TimeSpan flyTime = TimeSpan.FromMilliseconds(FlyDurationMs);
+        Duration duration = new Duration(flyTime);
+        CubicEase ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+
+        // 位置走二次贝塞尔弧线，速度用缓入缓出；控制点取中点上方，形成自然的抛弧
+        double distance = Math.Sqrt((endX - startX) * (endX - startX) + (endY - startY) * (endY - startY));
+        double arc = Math.Min(distance * 0.2, 90);
+        double controlX = (startX + endX) / 2 + arc * 0.35;
+        double controlY = (startY + endY) / 2 - arc;
+        AddFlyPathAnimation(storyboard, _flyShell, "(Canvas.Left)", startX, endX, controlX, flyTime);
+        AddFlyPathAnimation(storyboard, _flyShell, "(Canvas.Top)", startY, endY, controlY, flyTime);
         AddFlyAnimation(storyboard, _flyShell, "Width", forward ? homeRect.Width : detailRect.Width, forward ? detailRect.Width : homeRect.Width, duration, ease);
         AddFlyAnimation(storyboard, _flyShell, "Height", forward ? homeRect.Height : detailRect.Height, forward ? detailRect.Height : homeRect.Height, duration, ease);
         AddFlyAnimation(storyboard, _flyIcon, "Width", startIcon, endIcon, duration, ease);
@@ -584,6 +591,30 @@ public sealed partial class HomePage : Page
             onDone?.Invoke();
         };
         storyboard.Begin();
+    }
+
+    /// <summary>二次贝塞尔路径动画：按缓入缓出时间采样，位置沿弧线运动。</summary>
+    private static void AddFlyPathAnimation(Storyboard storyboard, DependencyObject target, string path, double start, double end, double control, TimeSpan duration)
+    {
+        DoubleAnimationUsingKeyFrames animation = new DoubleAnimationUsingKeyFrames { EnableDependentAnimation = true };
+        Storyboard.SetTarget(animation, target);
+        Storyboard.SetTargetProperty(animation, path);
+
+        const int steps = 24;
+        for (int i = 0; i <= steps; i++)
+        {
+            double progress = EaseInOut((double)i / steps);
+            double inverse = 1 - progress;
+            double value = inverse * inverse * start + 2 * inverse * progress * control + progress * progress * end;
+            TimeSpan keyTime = TimeSpan.FromTicks((long)(duration.Ticks * i / steps));
+            animation.KeyFrames.Add(new LinearDoubleKeyFrame { KeyTime = KeyTime.FromTimeSpan(keyTime), Value = value });
+        }
+        storyboard.Children.Add(animation);
+    }
+
+    private static double EaseInOut(double t)
+    {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.Pow(-2 * t + 2, 3) / 2;
     }
 
     private static void AddFlyAnimation(Storyboard storyboard, DependencyObject target, string path, double from, double to, Duration duration, EasingFunctionBase ease, TimeSpan? beginTime = null)
