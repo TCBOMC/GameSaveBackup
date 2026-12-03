@@ -53,6 +53,7 @@
             IsPaneToggleButtonVisible="False"
             IsSettingsVisible="False"
             IsTabStop="False"
+            OpenPaneLength="240"
             SelectionChanged="NavView_SelectionChanged">
             <Frame x:Name="RootFrame" />
             <NavigationView.MenuItems>
