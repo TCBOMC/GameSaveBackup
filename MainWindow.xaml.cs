@@ -30,10 +30,12 @@ public partial class MainWindow : Window
     private string _taskFilter = string.Empty;
     private HomePage _homePage;
     private bool _suppressScopeApply;
+    private AutoSuggestBox _searchBox;
 
     public MainWindow()
     {
         InitializeComponent();
+        _searchBox = (AutoSuggestBox)RootGrid.Resources["TaskSearchBox"];
         _settings = AppSettings.Load();
         SetWindowIcon();
         ExtendsContentIntoTitleBar = true;
@@ -96,7 +98,7 @@ public partial class MainWindow : Window
 
     private void ScopeComboBox_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {
-        if (ScopeComboBox.Visibility != Visibility.Visible || _scopeOptions.Count == 0) return;
+        if (AppTitleBar.Content != ScopeComboBox || _scopeOptions.Count == 0) return;
         int delta = e.GetCurrentPoint(ScopeComboBox).Properties.MouseWheelDelta;
         if (delta == 0) return;
         int index = ScopeComboBox.SelectedIndex;
@@ -227,8 +229,7 @@ public partial class MainWindow : Window
         if (pageType != null && RootFrame.CurrentSourcePageType != pageType) RootFrame.Navigate(pageType);
         bool isTasks = item.Tag?.ToString() == "Tasks";
         bool isHome = item.Tag?.ToString() == "Home";
-        SearchBox.Visibility = isTasks ? Visibility.Visible : Visibility.Collapsed;
-        ScopeComboBox.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
+        AppTitleBar.Content = isHome ? ScopeComboBox : _searchBox;
         if (isHome)
         {
             RefreshScopeOptions();

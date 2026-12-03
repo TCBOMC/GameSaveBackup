@@ -13,6 +13,17 @@
     </Window.SystemBackdrop>
 
     <Grid x:Name="RootGrid">
+        <Grid.Resources>
+            <AutoSuggestBox
+                x:Key="TaskSearchBox"
+                MaxWidth="580"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Center"
+                KeyboardAcceleratorPlacementMode="Hidden"
+                PlaceholderText="搜索任务"
+                QueryIcon="Find"
+                TextChanged="SearchBox_TextChanged" />
+        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -30,17 +41,12 @@
                 <ImageIconSource ImageSource="ms-appx:///Assets/app.ico" />
             </TitleBar.IconSource>
             <TitleBar.Content>
-                <Grid MaxWidth="580" HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                    <ComboBox x:Name="ScopeComboBox" HorizontalAlignment="Stretch" VerticalAlignment="Center" Visibility="Collapsed" SelectionChanged="ScopeComboBox_SelectionChanged" />
-                    <AutoSuggestBox
-                        x:Name="SearchBox"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
-                        KeyboardAcceleratorPlacementMode="Hidden"
-                        PlaceholderText="搜索任务"
-                        QueryIcon="Find"
-                        TextChanged="SearchBox_TextChanged" />
-                </Grid>
+                <ComboBox
+                    x:Name="ScopeComboBox"
+                    MaxWidth="580"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center"
+                    SelectionChanged="ScopeComboBox_SelectionChanged" />
             </TitleBar.Content>
         </TitleBar>
 
