@@ -1,6 +1,7 @@
 bin/
 obj/
 _runtime_test/
+_lang_test/
 .vs/
 *.user
 *.suo
