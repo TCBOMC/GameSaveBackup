@@ -396,6 +396,10 @@ public sealed partial class HomePage : Page
         }
     }
 
+    private void Card_PointerEntered(object sender, PointerRoutedEventArgs e) => CardHoverHelper.Enter(sender as Border, true);
+
+    private void Card_PointerExited(object sender, PointerRoutedEventArgs e) => CardHoverHelper.Leave(sender as Border, true);
+
     private void EditButton_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is TaskRow row) App.Instance.OpenEditor(row.Task);

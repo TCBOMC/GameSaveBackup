@@ -147,6 +147,10 @@ public sealed partial class TasksPage : Page
         if ((sender as FrameworkElement)?.DataContext is BackupTask task) App.Instance.OpenEditor(task);
     }
 
+    private void Card_PointerEntered(object sender, PointerRoutedEventArgs e) => CardHoverHelper.Enter(sender as Border, false);
+
+    private void Card_PointerExited(object sender, PointerRoutedEventArgs e) => CardHoverHelper.Leave(sender as Border, false);
+
     private void Card_Tapped(object sender, TappedRoutedEventArgs e)
     {
         // 卡片内部的按钮、开关不触发选中

@@ -43,7 +43,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{Binding IsSelected, Converter={StaticResource SelectionBorderBrushConverter}}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,16,16" Tapped="Card_Tapped">
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{Binding IsSelected, Converter={StaticResource SelectionBorderBrushConverter}}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,16,16" Tapped="Card_Tapped" PointerEntered="Card_PointerEntered" PointerExited="Card_PointerExited">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
