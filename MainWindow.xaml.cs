@@ -214,6 +214,7 @@ public partial class MainWindow : Window
     public void ApplyNavigationStyle(string style)
     {
         NavView.PaneDisplayMode = style == "Top" ? NavigationViewPaneDisplayMode.Top : NavigationViewPaneDisplayMode.Auto;
+        NavView.IsPaneOpen = false;
     }
 
     private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
