@@ -39,7 +39,7 @@ public partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
-        AppWindow.Resize(new SizeInt32(1516, 1057));
+        AppWindow.Resize(new SizeInt32(1591, 1084));
         InstallMinSizeHook();
         Closed += MainWindow_Closed;
         if (AppWindow.Presenter is OverlappedPresenter presenter)
@@ -163,8 +163,8 @@ public partial class MainWindow : Window
         if (msg == NativeMethods.WM_GETMINMAXINFO && lParam != IntPtr.Zero)
         {
             NativeMethods.MinMaxInfo info = Marshal.PtrToStructure<NativeMethods.MinMaxInfo>(lParam);
-            info.ptMinTrackSize.X = 1042;
-            info.ptMinTrackSize.Y = 793;
+            info.ptMinTrackSize.X = 1117;
+            info.ptMinTrackSize.Y = 820;
             Marshal.StructureToPtr(info, lParam, false);
             return IntPtr.Zero;
         }
