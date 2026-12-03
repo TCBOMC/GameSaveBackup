@@ -16,6 +16,7 @@ public sealed class AppSettings
 
     public string Theme { get; set; } = "Default";
     public string NavigationStyle { get; set; } = "Left";
+    public string Language { get; set; } = LocalizationService.SystemLanguage;
     public bool StartOnBoot { get; set; }
     public int BackupIntervalSeconds { get; set; } = DefaultBackupIntervalSeconds;
 

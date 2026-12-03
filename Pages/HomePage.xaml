@@ -15,7 +15,7 @@
 
             <Border Padding="32,24,32,14" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
                 <StackPanel>
-                    <TextBlock Text="概览" FontSize="28" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding [概览], Source={StaticResource Loc}}" FontSize="28" FontWeight="SemiBold" />
                     <TextBlock x:Name="GlobalSubtitle" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,6,0,0" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
@@ -41,12 +41,12 @@
                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
                                                     <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
-                                                        <Run Text="最近 " />
+                                                        <Run Text="{Binding [最近 ], Source={StaticResource Loc}}" />
                                                         <Run Text="{Binding LastBackupText}" />
                                                     </TextBlock>
                                                     <TextBlock FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
                                                         <Run Text="{Binding CopyCount}" />
-                                                        <Run Text=" 份副本" />
+                                                        <Run Text="{Binding [份副本], Source={StaticResource Loc}}" />
                                                     </TextBlock>
                                                 </StackPanel>
                                                 <Button Grid.Column="2" Width="32" Height="32" Padding="0"
@@ -69,7 +69,7 @@
                         </ScrollViewer>
                     </Grid>
 
-                    <TextBlock x:Name="EmptyHint" Text="暂无已启用的任务" HorizontalAlignment="Center" Margin="0,80,0,0" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
+                    <TextBlock x:Name="EmptyHint" Text="{Binding [暂无已启用的任务], Source={StaticResource Loc}}" HorizontalAlignment="Center" Margin="0,80,0,0" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
                 </StackPanel>
             </ScrollViewer>
         </Grid>
@@ -78,7 +78,7 @@
         <ScrollViewer x:Name="DetailView" Visibility="Collapsed" Padding="32,24,32,40" VerticalScrollBarVisibility="Auto">
             <StackPanel x:Name="DetailContent">
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                    <Button x:Name="BackButton" Content="返回概览" Click="BackButton_Click" />
+                    <Button x:Name="BackButton" Content="{Binding [返回概览], Source={StaticResource Loc}}" Click="BackButton_Click" />
                 </StackPanel>
 
                 <Border
@@ -97,17 +97,17 @@
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
                             <TextBlock x:Name="DetailName" FontSize="24" FontWeight="SemiBold" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="备份目录：" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Text="{Binding [备份目录：], Source={StaticResource Loc}}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <TextBlock x:Name="DetailPath" FontSize="13" TextWrapping="Wrap" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="存档文件：" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Text="{Binding [存档文件：], Source={StaticResource Loc}}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <TextBlock x:Name="DetailFiles" FontSize="13" TextWrapping="Wrap" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="副本数：" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Text="{Binding [副本数：], Source={StaticResource Loc}}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <TextBlock x:Name="DetailCopies" FontSize="13" />
-                                <TextBlock Text="  最近备份：" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Text="{Binding [  最近备份：], Source={StaticResource Loc}}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <TextBlock x:Name="DetailLast" FontSize="13" />
                             </StackPanel>
                         </StackPanel>
@@ -121,8 +121,8 @@
 
                 <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" Margin="0,24" />
 
-                <TextBlock Text="备份统计" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,6" />
-                <TextBlock Text="以下图表展示各存档文件的副本数量与备份活动时间轴" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,20" />
+                <TextBlock Text="{Binding [备份统计], Source={StaticResource Loc}}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding [以下图表展示各存档文件的副本数量与备份活动时间轴], Source={StaticResource Loc}}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,20" />
 
                 <Border
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -132,7 +132,7 @@
                     Padding="16"
                     Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock Text="各存档文件的副本数量" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <TextBlock Text="{Binding [各存档文件的副本数量], Source={StaticResource Loc}}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
                         <Grid x:Name="FileChartHost" Height="300" />
                     </StackPanel>
                 </Border>
@@ -144,8 +144,8 @@
                     CornerRadius="8"
                     Padding="16">
                     <StackPanel>
-                        <TextBlock Text="各存档文件的备份活动时间表" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <TextBlock Text="横条为活跃时间段，数字为该段备份份数 · 时间轴右端为现在，向左为过去" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,12" />
+                        <TextBlock Text="{Binding [各存档文件的备份活动时间表], Source={StaticResource Loc}}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="{Binding [横条为活跃时间段，数字为该段备份份数 · 时间轴右端为现在，向左为过去], Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,12" />
                         <Grid ColumnDefinitions="240,*">
                             <StackPanel Grid.Column="0">
                                 <Border Height="76" />

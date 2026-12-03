@@ -19,6 +19,7 @@ internal static class BackendHost
         Directory.CreateDirectory(dataDirectory);
         AppLogger.Configure(Path.Combine(dataDirectory, "backup.log"));
         AppLogger.Write("后端进程启动");
+        new LocalizationService().Initialize(AppSettings.Load().Language);
 
         bool createdNew;
         using Mutex mutex = new Mutex(true, MutexName, out createdNew);

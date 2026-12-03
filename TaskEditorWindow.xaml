@@ -12,7 +12,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TextBlock x:Name="TitleText" Text="新建备份任务" FontSize="22" FontWeight="SemiBold" />
+        <TextBlock x:Name="TitleText" Text="{Binding [新建备份任务], Source={StaticResource Loc}}" FontSize="22" FontWeight="SemiBold" />
 
         <Grid Grid.Row="1" Margin="0,16,0,0" RowSpacing="8">
             <Grid.RowDefinitions>
@@ -29,33 +29,33 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <TextBlock Grid.Row="0" Text="任务名称" FontWeight="SemiBold" />
-            <TextBox Grid.Row="1" x:Name="NameBox" PlaceholderText="例如：塞尔达传说" />
+            <TextBlock Grid.Row="0" Text="{Binding [任务名称], Source={StaticResource Loc}}" FontWeight="SemiBold" />
+            <TextBox Grid.Row="1" x:Name="NameBox" PlaceholderText="{Binding [例如：塞尔达传说], Source={StaticResource Loc}}" />
 
-            <TextBlock Grid.Row="2" Text="图标图片" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock Grid.Row="2" Text="{Binding [图标图片], Source={StaticResource Loc}}" FontWeight="SemiBold" Margin="0,8,0,0" />
             <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="12">
                 <Border Width="56" Height="56" CornerRadius="8">
                     <Border.Background>
                         <ImageBrush x:Name="IconPreviewBrush" Stretch="UniformToFill" />
                     </Border.Background>
                 </Border>
-                <Button x:Name="PickIconButton" Content="选择图片/程序..." VerticalAlignment="Center" Click="PickIcon_Click" />
+                <Button x:Name="PickIconButton" Content="{Binding [选择图片/程序...], Source={StaticResource Loc}}" VerticalAlignment="Center" Click="PickIcon_Click" />
             </StackPanel>
 
-            <TextBlock Grid.Row="4" Text="备份文件夹路径" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock Grid.Row="4" Text="{Binding [备份文件夹路径], Source={StaticResource Loc}}" FontWeight="SemiBold" Margin="0,8,0,0" />
             <Grid Grid.Row="5" ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBox x:Name="FolderBox" PlaceholderText="选择存放备份的文件夹" />
-                <Button Grid.Column="1" Content="浏览..." Click="PickFolder_Click" />
+                <TextBox x:Name="FolderBox" PlaceholderText="{Binding [选择存放备份的文件夹], Source={StaticResource Loc}}" />
+                <Button Grid.Column="1" Content="{Binding [浏览...], Source={StaticResource Loc}}" Click="PickFolder_Click" />
             </Grid>
 
-            <TextBlock Grid.Row="6" Text="最多保留副本数（超出后删除最早的一份）" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock Grid.Row="6" Text="{Binding [最多保留副本数（超出后删除最早的一份）], Source={StaticResource Loc}}" FontWeight="SemiBold" Margin="0,8,0,0" />
             <NumberBox Grid.Row="7" x:Name="MaxBackupsBox" Minimum="1" Maximum="10000" SpinButtonPlacementMode="Inline" Value="60" HorizontalAlignment="Left" Width="200" />
 
-            <TextBlock Grid.Row="8" Text="要备份的存档原文件（可添加多个）" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock Grid.Row="8" Text="{Binding [要备份的存档原文件（可添加多个）], Source={StaticResource Loc}}" FontWeight="SemiBold" Margin="0,8,0,0" />
             <Border Grid.Row="9" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
                 <ListView x:Name="FileList" SelectionMode="None">
                     <ListView.ItemTemplate>
@@ -66,19 +66,19 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTipService.ToolTip="{Binding Path}" />
-                                <Button Grid.Column="1" Content="移除" Margin="8,0,0,0" Click="RemoveFile_Click" />
+                                <Button Grid.Column="1" Content="{Binding [移除], Source={StaticResource Loc}}" Margin="8,0,0,0" Click="RemoveFile_Click" />
                             </Grid>
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>
             </Border>
-            <Button Grid.Row="10" x:Name="AddFileButton" Content="添加文件..." HorizontalAlignment="Left" Click="AddFiles_Click" />
+            <Button Grid.Row="10" x:Name="AddFileButton" Content="{Binding [添加文件...], Source={StaticResource Loc}}" HorizontalAlignment="Left" Click="AddFiles_Click" />
         </Grid>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-            <Button x:Name="DeleteButton" Content="删除任务" Click="Delete_Click" Visibility="Collapsed" Background="#C42B1C" Foreground="White" BorderBrush="#C42B1C" />
-            <Button Content="取消" Click="Cancel_Click" />
-            <Button x:Name="SaveButton" Content="保存" Click="Save_Click" Style="{StaticResource AccentButtonStyle}" />
+            <Button x:Name="DeleteButton" Content="{Binding [删除任务], Source={StaticResource Loc}}" Click="Delete_Click" Visibility="Collapsed" Background="#C42B1C" Foreground="White" BorderBrush="#C42B1C" />
+            <Button Content="{Binding [取消], Source={StaticResource Loc}}" Click="Cancel_Click" />
+            <Button x:Name="SaveButton" Content="{Binding [保存], Source={StaticResource Loc}}" Click="Save_Click" Style="{StaticResource AccentButtonStyle}" />
         </StackPanel>
     </Grid>
 

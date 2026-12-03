@@ -21,6 +21,7 @@ namespace GameSaveBackup.Pages;
 public sealed partial class HomePage : Page
 {
     private const string GlobalScope = "全局";
+    private static bool IsGlobalScope(string scope) => string.IsNullOrEmpty(scope) || scope == GlobalScope || scope == LocalizationService.Instance.Get("全局");
     private const double HourWidth = 40;
     private const int FlyDurationMs = 240;
     private const double FlyPadding = 14;     // 飞行卡片内边距
@@ -78,11 +79,11 @@ public sealed partial class HomePage : Page
             get
             {
                 DateTime? last = LastBackupTime;
-                if (!last.HasValue) return "暂无备份";
+                if (!last.HasValue) return LocalizationService.Instance.Get("暂无备份");
                 DateTime value = last.Value;
                 DateTime today = DateTime.Today;
-                if (value.Date == today) return "今天 " + value.ToString("HH:mm");
-                if (value.Date == today.AddDays(-1)) return "昨天 " + value.ToString("HH:mm");
+                if (value.Date == today) return LocalizationService.Instance.Get("今天 ") + value.ToString("HH:mm");
+                if (value.Date == today.AddDays(-1)) return LocalizationService.Instance.Get("昨天 ") + value.ToString("HH:mm");
                 return value.ToString("MM-dd HH:mm");
             }
         }
@@ -117,8 +118,8 @@ public sealed partial class HomePage : Page
 
         TaskCards.ItemsSource = rows;
         GlobalSubtitle.Text = rows.Count == 0
-            ? "当前没有正在备份的任务"
-            : rows.Count + " 个正在备份的任务 · 横条为活跃时间段，数字为该段备份份数 · 时间轴右端为现在，向左为过去";
+            ? LocalizationService.Instance.Get("当前没有正在备份的任务")
+            : string.Format(LocalizationService.Instance.Get(" {0} 个正在备份的任务 · 横条为活跃时间段，数字为该段备份份数 · 时间轴右端为现在，向左为过去"), rows.Count);
 
         bool hasTasks = rows.Count > 0;
         TimelineArea.Visibility = hasTasks ? Visibility.Visible : Visibility.Collapsed;
@@ -206,7 +207,7 @@ public sealed partial class HomePage : Page
             Canvas.SetLeft(dateLabel, labelLeft);
             Canvas.SetTop(dateLabel, 2);
             host.Children.Add(dateLabel);
-            TextBlock hourLabel = new TextBlock { Text = point.ToString("HH") + " 时", FontSize = 11, Foreground = new SolidColorBrush(Color.FromArgb(255, 110, 118, 126)) };
+            TextBlock hourLabel = new TextBlock { Text = point.ToString("HH") + LocalizationService.Instance.Get("时"), FontSize = 11, Foreground = new SolidColorBrush(Color.FromArgb(255, 110, 118, 126)) };
             Canvas.SetLeft(hourLabel, labelLeft);
             Canvas.SetTop(hourLabel, 20);
             host.Children.Add(hourLabel);
@@ -232,7 +233,7 @@ public sealed partial class HomePage : Page
                 };
                 TextBlock label = new TextBlock
                 {
-                    Text = segment.Count + " 份",
+                    Text = segment.Count + " " + LocalizationService.Instance.Get("份"),
                     FontSize = 12,
                     Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 255, 255)),
                     HorizontalAlignment = HorizontalAlignment.Center,
@@ -242,7 +243,7 @@ public sealed partial class HomePage : Page
 
                 DateTime from = now.AddHours(-segment.EndHour);
                 DateTime to = now.AddHours(-segment.StartHour);
-                ToolTipService.SetToolTip(bar, from.ToString("yyyy-MM-dd HH:mm") + " ~ " + to.ToString("yyyy-MM-dd HH:mm") + " · " + segment.Count + " 份备份");
+                ToolTipService.SetToolTip(bar, from.ToString("yyyy-MM-dd HH:mm") + " ~ " + to.ToString("yyyy-MM-dd HH:mm") + " · " + segment.Count + " " + LocalizationService.Instance.Get("份备份"));
                 // 镜像：横条左边缘 = 总宽 - 原左边缘 - 条宽；现在贴右，过去向左延伸
                 Canvas.SetLeft(bar, totalWidth - segment.StartHour * HourWidth - width);
                 Canvas.SetTop(bar, (rowHeight - 36) / 2);
@@ -283,10 +284,16 @@ public sealed partial class HomePage : Page
         return segments;
     }
 
+    public void RefreshLocalization()
+    {
+        if (DetailView.Visibility == Visibility.Visible && _detailTask != null) _ = ShowDetailAsync(_detailTask, false);
+        else _ = LoadGlobalTimelineAsync();
+    }
+
     /// <summary>由 MainWindow 的下拉栏调用：全局显示卡片，选中具体任务则显示详情。</summary>
     public void ApplyScope(string scope)
     {
-        bool isGlobal = string.IsNullOrEmpty(scope) || scope == GlobalScope;
+        bool isGlobal = IsGlobalScope(scope);
         if (isGlobal)
         {
             // 任务→首页：仅当来源任务已启用（全局有卡片）才播放返回动画
@@ -543,13 +550,13 @@ public sealed partial class HomePage : Page
 
         // 信息区高度与标题间距都随动画变化，使文本块总高在两端精确等于真实卡片
         _flyHomeInfo = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
-        _flyHomeInfo.Children.Add(new TextBlock { Text = "最近 " + lastText, FontSize = 12, Foreground = secondary });
-        _flyHomeInfo.Children.Add(new TextBlock { Text = copiesText + " 份副本", FontSize = 12, Foreground = secondary });
+        _flyHomeInfo.Children.Add(new TextBlock { Text = LocalizationService.Instance.Get("最近 ") + lastText, FontSize = 12, Foreground = secondary });
+        _flyHomeInfo.Children.Add(new TextBlock { Text = copiesText + " " + LocalizationService.Instance.Get("份副本"), FontSize = 12, Foreground = secondary });
 
         _flyDetailInfo = new StackPanel { Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Opacity = 0 };
-        _flyDetailInfo.Children.Add(new TextBlock { Text = "备份目录：" + task.BackupFolderPath, FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
-        _flyDetailInfo.Children.Add(new TextBlock { Text = "存档文件：" + string.Join("、", task.Files.Select(f => Path.GetFileName(f.Path))), FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
-        _flyDetailInfo.Children.Add(new TextBlock { Text = "副本数：" + copiesText + "  最近备份：" + lastText, FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
+        _flyDetailInfo.Children.Add(new TextBlock { Text = LocalizationService.Instance.Get("备份目录：") + task.BackupFolderPath, FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
+        _flyDetailInfo.Children.Add(new TextBlock { Text = LocalizationService.Instance.Get("存档文件：") + string.Join("、", task.Files.Select(f => Path.GetFileName(f.Path))), FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
+        _flyDetailInfo.Children.Add(new TextBlock { Text = LocalizationService.Instance.Get("副本数：") + copiesText + "  " + LocalizationService.Instance.Get("最近备份：") + lastText, FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
 
         Grid infoStack = new Grid();
         infoStack.Children.Add(_flyHomeInfo);
@@ -779,8 +786,8 @@ public sealed partial class HomePage : Page
         ChartSamples fileSamples = new ChartSamples { ItemsSource = fileNames };
         ChartSamples countSamples = new ChartSamples { ItemsSource = counts };
 
-        CategoryAxis xAxis = new CategoryAxis { Label = "存档文件" };
-        LinearAxis yAxis = new LinearAxis { Label = "副本数", GridLines = GridLines.Major, Minimum = 0 };
+        CategoryAxis xAxis = new CategoryAxis { Label = LocalizationService.Instance.Get("存档文件") };
+        LinearAxis yAxis = new LinearAxis { Label = LocalizationService.Instance.Get("副本数"), GridLines = GridLines.Major, Minimum = 0 };
 
         Chart chart = new Chart { Height = 300, ShowLegend = false };
         chart.Data.Add(fileSamples);
@@ -789,7 +796,7 @@ public sealed partial class HomePage : Page
         chart.Axes.Add(yAxis);
         chart.Series.Add(new BarSeries
         {
-            Title = "副本数",
+            Title = LocalizationService.Instance.Get("副本数"),
             Fill = HexBrush("#0078D4"),
             Orientation = BarOrientation.Vertical,
             ShowDataLabels = true,

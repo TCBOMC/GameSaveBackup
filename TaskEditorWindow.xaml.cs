@@ -35,7 +35,7 @@ public sealed partial class TaskEditorWindow : Window
         _editing = task != null;
         _task = task;
 
-        string title = _editing ? "编辑备份任务" : "新建备份任务";
+        string title = LocalizationService.Instance.Get(_editing ? "编辑备份任务" : "新建备份任务");
         Title = title;
         TitleText.Text = title;
         DeleteButton.Visibility = _editing ? Visibility.Visible : Visibility.Collapsed;
@@ -156,7 +156,7 @@ public sealed partial class TaskEditorWindow : Window
         }
         catch (Exception ex)
         {
-            await ShowMessage("图标提取失败", ex.Message);
+            await ShowMessage(LocalizationService.Instance.Get("图标提取失败"), ex.Message);
         }
     }
 
@@ -195,24 +195,24 @@ public sealed partial class TaskEditorWindow : Window
         string folder = FolderBox.Text.Trim();
         if (string.IsNullOrEmpty(name))
         {
-            await ShowMessage("提示", "请填写任务名称。");
+            await ShowMessage(Loc("提示"), Loc("请填写任务名称。"));
             return;
         }
         if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
         {
-            await ShowMessage("提示", "请选择有效的备份文件夹。");
+            await ShowMessage(Loc("提示"), Loc("请选择有效的备份文件夹。"));
             return;
         }
         if (_files.Count == 0)
         {
-            await ShowMessage("提示", "请至少添加一个要备份的原文件。");
+            await ShowMessage(Loc("提示"), Loc("请至少添加一个要备份的原文件。"));
             return;
         }
 
         int maxBackups = (int)Math.Round(MaxBackupsBox.Value);
         if (maxBackups < 1 || maxBackups > 10000)
         {
-            await ShowMessage("提示", "最多保留副本数需在 1 到 10000 之间。");
+            await ShowMessage(Loc("提示"), Loc("最多保留副本数需在 1 到 10000 之间。"));
             return;
         }
 
@@ -240,10 +240,10 @@ public sealed partial class TaskEditorWindow : Window
     {
         ContentDialog dialog = new ContentDialog
         {
-            Title = "删除任务",
-            Content = "确定删除这个备份任务吗？已生成的备份文件不会被删除。",
-            PrimaryButtonText = "删除",
-            CloseButtonText = "取消",
+            Title = Loc("删除任务"),
+            Content = Loc("确定删除这个备份任务吗？已生成的备份文件不会被删除。"),
+            PrimaryButtonText = Loc("删除"),
+            CloseButtonText = Loc("取消"),
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = Content.XamlRoot
         };
@@ -260,13 +260,15 @@ public sealed partial class TaskEditorWindow : Window
         Close();
     }
 
+    private static string Loc(string key) => LocalizationService.Instance.Get(key);
+
     private async Task ShowMessage(string title, string message)
     {
         ContentDialog dialog = new ContentDialog
         {
             Title = title,
             Content = message,
-            CloseButtonText = "确定",
+            CloseButtonText = Loc("确定"),
             XamlRoot = Content.XamlRoot
         };
         await dialog.ShowAsync();

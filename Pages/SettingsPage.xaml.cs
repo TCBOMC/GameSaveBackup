@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using GameSaveBackup.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -44,6 +45,15 @@ public sealed partial class SettingsPage : Page
                 break;
             }
         }
+        foreach (LanguageOption option in LocalizationService.Instance.Languages)
+        {
+            if (string.Equals(option.Code, _settings.Language, StringComparison.OrdinalIgnoreCase))
+            {
+                LanguageCombo.SelectedItem = option;
+                break;
+            }
+        }
+        if (LanguageCombo.SelectedItem == null && LocalizationService.Instance.Languages.Count > 0) LanguageCombo.SelectedItem = LocalizationService.Instance.Languages.First();
         StartupToggle.IsOn = _settings.StartOnBoot;
         IntervalNumberBox.Value = _settings.BackupIntervalSeconds;
         _loaded = true;
@@ -67,6 +77,16 @@ public sealed partial class SettingsPage : Page
         _settings.NavigationStyle = style;
         App.Instance.HomeWindow.ApplyNavigationStyle(style);
         _settings.Save();
+    }
+
+    private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loaded) return;
+        if (LanguageCombo.SelectedItem is not LanguageOption option) return;
+        _settings.Language = option.Code;
+        _settings.Save();
+        LocalizationService.Instance.SetLanguage(option.Code);
+        App.Instance.HomeWindow.RefreshLocalization();
     }
 
     private void StartupToggle_Toggled(object sender, RoutedEventArgs e)

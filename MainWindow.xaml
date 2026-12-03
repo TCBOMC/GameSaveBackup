@@ -52,15 +52,15 @@
             SelectionChanged="NavView_SelectionChanged">
             <Frame x:Name="RootFrame" />
             <NavigationView.MenuItems>
-                <NavigationViewItem x:Name="HomeItem" Content="主页" Icon="Home" Tag="Home" />
-                <NavigationViewItem x:Name="TasksItem" Content="任务" Tag="Tasks">
+                <NavigationViewItem x:Name="HomeItem" Content="{Binding [主页], Source={StaticResource Loc}}" Icon="Home" Tag="Home" />
+                <NavigationViewItem x:Name="TasksItem" Content="{Binding [任务], Source={StaticResource Loc}}" Tag="Tasks">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8B7;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem x:Name="SettingsItem" Content="设置" Icon="Setting" Tag="Settings" />
+                <NavigationViewItem x:Name="SettingsItem" Content="{Binding [设置], Source={StaticResource Loc}}" Icon="Setting" Tag="Settings" />
             </NavigationView.FooterMenuItems>
         </NavigationView>
     </Grid>

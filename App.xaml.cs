@@ -55,6 +55,17 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        try
+        {
+            LocalizationService service = new LocalizationService();
+            Resources["Loc"] = service;
+            service.Initialize(AppSettings.Load().Language);
+            AppLogger.Write("多语言初始化完成: " + service.CurrentLanguage + ", 语言数 " + service.Languages.Count);
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Write("多语言初始化失败: " + ex);
+        }
         HomeWindow = new MainWindow();
         HomeWindow.Activate();
         _watchdog.Start();

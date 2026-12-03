@@ -125,7 +125,8 @@ internal sealed class BackendTrayIconService : IDisposable
         IntPtr menu = NativeMethods.CreatePopupMenu();
         if (menu == IntPtr.Zero) return;
 
-        NativeMethods.AppendMenu(menu, NativeMethods.MF_STRING, new IntPtr(MenuOpen), "打开主页");
+        LocalizationService loc = LocalizationService.Instance;
+        NativeMethods.AppendMenu(menu, NativeMethods.MF_STRING, new IntPtr(MenuOpen), loc.Get("打开主页"));
         NativeMethods.AppendMenu(menu, NativeMethods.MF_SEPARATOR, IntPtr.Zero, null);
 
         var tasks = _configProvider().Tasks;
@@ -137,8 +138,8 @@ internal sealed class BackendTrayIconService : IDisposable
         }
         NativeMethods.AppendMenu(menu, NativeMethods.MF_SEPARATOR, IntPtr.Zero, null);
         uint startupFlags = NativeMethods.MF_STRING | (AppSettings.IsStartupEnabled() ? NativeMethods.MF_CHECKED : 0u);
-        NativeMethods.AppendMenu(menu, startupFlags, new IntPtr(MenuStartup), "开机自启");
-        NativeMethods.AppendMenu(menu, NativeMethods.MF_STRING, new IntPtr(MenuExit), "退出");
+        NativeMethods.AppendMenu(menu, startupFlags, new IntPtr(MenuStartup), loc.Get("开机自启"));
+        NativeMethods.AppendMenu(menu, NativeMethods.MF_STRING, new IntPtr(MenuExit), loc.Get("退出"));
 
         NativeMethods.GetCursorPos(out NativeMethods.Point point);
         NativeMethods.SetForegroundWindow(_hwnd);

@@ -18,22 +18,22 @@
         <Border Padding="32,24,32,16" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
             <Grid>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="备份任务" FontSize="26" FontWeight="SemiBold" />
-                    <TextBlock x:Name="IntervalHint" Text="检查一次文件哈希，内容有变化时自动生成备份" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,6,0,0" />
+                    <TextBlock Text="{Binding [备份任务], Source={StaticResource Loc}}" FontSize="26" FontWeight="SemiBold" />
+                    <TextBlock x:Name="IntervalHint" Text="{Binding [检查一次文件哈希，内容有变化时自动生成备份], Source={StaticResource Loc}}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,6,0,0" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="8">
-                    <Button x:Name="CopySelectedButton" Content="复制最新副本" Click="CopySelected_Click" IsEnabled="False" />
-                    <Button x:Name="EnableSelectedButton" Content="开启" Click="EnableSelected_Click" IsEnabled="False" />
-                    <Button x:Name="StopSelectedButton" Content="停止" Click="StopSelected_Click" IsEnabled="False" />
-                    <Button x:Name="DeleteSelectedButton" Content="删除" Click="DeleteSelected_Click" IsEnabled="False" Background="#C42B1C" Foreground="White" BorderBrush="#C42B1C" />
-                    <Button x:Name="AddTaskButton" Content="＋ 新建任务" Click="AddTask_Click" Style="{StaticResource AccentButtonStyle}" />
+                    <Button x:Name="CopySelectedButton" Content="{Binding [复制最新副本], Source={StaticResource Loc}}" Click="CopySelected_Click" IsEnabled="False" />
+                    <Button x:Name="EnableSelectedButton" Content="{Binding [开启], Source={StaticResource Loc}}" Click="EnableSelected_Click" IsEnabled="False" />
+                    <Button x:Name="StopSelectedButton" Content="{Binding [停止], Source={StaticResource Loc}}" Click="StopSelected_Click" IsEnabled="False" />
+                    <Button x:Name="DeleteSelectedButton" Content="{Binding [删除], Source={StaticResource Loc}}" Click="DeleteSelected_Click" IsEnabled="False" Background="#C42B1C" Foreground="White" BorderBrush="#C42B1C" />
+                    <Button x:Name="AddTaskButton" Content="{Binding [＋ 新建任务], Source={StaticResource Loc}}" Click="AddTask_Click" Style="{StaticResource AccentButtonStyle}" />
                 </StackPanel>
             </Grid>
         </Border>
 
         <ScrollViewer x:Name="CardScrollViewer" Grid.Row="1" Padding="32,0,16,32" VerticalScrollBarVisibility="Auto" Background="Transparent" PointerPressed="CardArea_PointerPressed" PointerMoved="CardArea_PointerMoved" PointerReleased="CardArea_PointerReleased" PointerCanceled="CardArea_PointerReleased">
             <Grid x:Name="CardArea" Background="Transparent" Margin="0,24,0,0">
-                <TextBlock x:Name="EmptyHint" Text="还没有备份任务，点击右上角“新建任务”开始。" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
+                <TextBlock x:Name="EmptyHint" Text="{Binding [还没有备份任务，点击右上角“新建任务”开始。], Source={StaticResource Loc}}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
 
                 <ItemsControl x:Name="TaskList" Visibility="Collapsed">
                     <ItemsControl.ItemsPanel>
@@ -64,9 +64,9 @@
                                             <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" MaxWidth="180" TextTrimming="CharacterEllipsis" />
                                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                                 <TextBlock Text="{Binding Files.Count}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                <TextBlock Text="个存档 | " FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <TextBlock Text="{Binding [个存档 | ], Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                 <TextBlock Text="{Binding BackupCopies}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                <TextBlock Text="个副本" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <TextBlock Text="{Binding [个副本], Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </StackPanel>
@@ -78,8 +78,8 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <Button Content="编辑" Click="EditButton_Click" />
-                                        <ToggleSwitch Grid.Column="1" IsOn="{Binding IsEnabled, Mode=TwoWay}" OnContent="开启" OffContent="关闭" HorizontalAlignment="Right" MinWidth="0" />
+                                        <Button Content="{Binding [编辑], Source={StaticResource Loc}}" Click="EditButton_Click" />
+                                        <ToggleSwitch Grid.Column="1" IsOn="{Binding IsEnabled, Mode=TwoWay}" OnContent="{Binding [开启], Source={StaticResource Loc}}" OffContent="{Binding [关闭], Source={StaticResource Loc}}" HorizontalAlignment="Right" MinWidth="0" />
                                     </Grid>
                                 </Grid>
                             </Border>

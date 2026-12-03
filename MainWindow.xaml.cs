@@ -40,7 +40,7 @@ public partial class MainWindow : Window
             MaxWidth = 580,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Center,
-            PlaceholderText = "搜索任务",
+            PlaceholderText = LocalizationService.Instance.Get("搜索任务"),
             QueryIcon = new SymbolIcon(Symbol.Find)
         };
         _searchBox.TextChanged += SearchBox_TextChanged;
@@ -90,10 +90,21 @@ public partial class MainWindow : Window
         ScopeComboBox.SelectedItem = task.Name;
     }
 
+    private void RefreshScopeDisplay()
+    {
+        string global = LocalizationService.Instance.Get("全局");
+        string selected = ScopeComboBox.SelectedItem as string;
+        bool wasGlobal = selected == null || selected == "全局" || selected == "All Tasks";
+        _suppressScopeApply = true;
+        RefreshScopeOptions();
+        ScopeComboBox.SelectedItem = wasGlobal ? global : (selected != null && _scopeOptions.Contains(selected) ? selected : global);
+        _suppressScopeApply = false;
+    }
+
     private void HomePage_RequestGlobalScope()
     {
         _suppressScopeApply = true;
-        ScopeComboBox.SelectedItem = "全局";
+        ScopeComboBox.SelectedItem = LocalizationService.Instance.Get("全局");
         _suppressScopeApply = false;
     }
 
@@ -145,12 +156,13 @@ public partial class MainWindow : Window
 
     private void RefreshScopeOptions()
     {
+        string global = LocalizationService.Instance.Get("全局");
         string selected = ScopeComboBox.SelectedItem as string;
+        if (selected == "全局" || selected == "All Tasks") selected = global;
         _scopeOptions.Clear();
-        _scopeOptions.Add("全局");
+        _scopeOptions.Add(global);
         foreach (BackupTask task in App.Instance.Config.Tasks) _scopeOptions.Add(task.Name);
-        if (selected != null && _scopeOptions.Contains(selected)) ScopeComboBox.SelectedItem = selected;
-        else ScopeComboBox.SelectedItem = "全局";
+        ScopeComboBox.SelectedItem = selected != null && _scopeOptions.Contains(selected) ? selected : global;
     }
 
     private void AdjustNavigationViewMargin(bool force = false)
@@ -263,5 +275,14 @@ public partial class MainWindow : Window
     private void TitleBar_PaneToggleRequested(TitleBar sender, object args)
     {
         NavView.IsPaneOpen = !NavView.IsPaneOpen;
+    }
+
+    public void RefreshLocalization()
+    {
+        Title = LocalizationService.Instance.Get("游戏存档自动备份");
+        _searchBox.PlaceholderText = LocalizationService.Instance.Get("搜索任务");
+        RefreshScopeDisplay();
+        if (RootFrame.Content is TasksPage tasksPage) tasksPage.RefreshLocalization();
+        if (RootFrame.Content is HomePage homePage) homePage.RefreshLocalization();
     }
 }

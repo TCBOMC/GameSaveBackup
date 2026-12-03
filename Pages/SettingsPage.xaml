@@ -22,7 +22,7 @@
                    Margin="36,24,36,0"
                    AutomationProperties.HeadingLevel="Level1"
                    Style="{StaticResource TitleTextBlockStyle}"
-                   Text="设置" />
+                   Text="{Binding [设置], Source={StaticResource Loc}}" />
 
         <ScrollView Grid.Row="1" Padding="36,0,36,0" VerticalScrollBarVisibility="Auto" VerticalScrollMode="Auto">
             <Border>
@@ -31,39 +31,46 @@
                         <RepositionThemeTransition />
                     </StackPanel.ChildrenTransitions>
 
-                    <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="外观" />
+                    <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="{Binding [外观], Source={StaticResource Loc}}" />
 
-                    <toolkit:SettingsCard Description="选择应用显示的主题" Header="应用主题">
+                    <toolkit:SettingsCard Header="{Binding [应用主题], Source={StaticResource Loc}}" Description="{Binding [选择应用显示的主题], Source={StaticResource Loc}}">
                         <toolkit:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE790;" />
                         </toolkit:SettingsCard.HeaderIcon>
                         <ComboBox x:Name="ThemeCombo" SelectionChanged="ThemeCombo_SelectionChanged">
-                            <ComboBoxItem Content="浅色" Tag="Light" />
-                            <ComboBoxItem Content="深色" Tag="Dark" />
-                            <ComboBoxItem Content="跟随系统" Tag="Default" />
+                            <ComboBoxItem Content="{Binding [浅色], Source={StaticResource Loc}}" Tag="Light" />
+                            <ComboBoxItem Content="{Binding [深色], Source={StaticResource Loc}}" Tag="Dark" />
+                            <ComboBoxItem Content="{Binding [跟随系统], Source={StaticResource Loc}}" Tag="Default" />
                         </ComboBox>
                     </toolkit:SettingsCard>
 
-                    <toolkit:SettingsCard Description="选择导航栏显示在左侧还是顶部" Header="导航风格">
+                    <toolkit:SettingsCard Header="{Binding [导航风格], Source={StaticResource Loc}}" Description="{Binding [选择导航栏显示在左侧还是顶部], Source={StaticResource Loc}}">
                         <toolkit:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xF594;" />
                         </toolkit:SettingsCard.HeaderIcon>
                         <ComboBox x:Name="NavigationCombo" SelectionChanged="NavigationCombo_SelectionChanged">
-                            <ComboBoxItem Content="左侧" Tag="Left" />
-                            <ComboBoxItem Content="顶部" Tag="Top" />
+                            <ComboBoxItem Content="{Binding [左侧], Source={StaticResource Loc}}" Tag="Left" />
+                            <ComboBoxItem Content="{Binding [顶部], Source={StaticResource Loc}}" Tag="Top" />
                         </ComboBox>
                     </toolkit:SettingsCard>
 
-                    <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="行为" />
+                    <toolkit:SettingsCard Header="{Binding [界面语言], Source={StaticResource Loc}}" Description="{Binding [选择应用界面显示的语言], Source={StaticResource Loc}}">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xF2B7;" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <ComboBox x:Name="LanguageCombo" ItemsSource="{Binding Languages, Source={StaticResource Loc}}" DisplayMemberPath="DisplayName" SelectionChanged="LanguageCombo_SelectionChanged" />
+                    </toolkit:SettingsCard>
 
-                    <toolkit:SettingsCard Description="开机时在后台自动启动备份服务" Header="开机自启">
+                    <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="{Binding [行为], Source={StaticResource Loc}}" />
+
+                    <toolkit:SettingsCard Header="{Binding [开机自启], Source={StaticResource Loc}}" Description="{Binding [开机时在后台自动启动备份服务], Source={StaticResource Loc}}">
                         <toolkit:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE7E8;" />
                         </toolkit:SettingsCard.HeaderIcon>
                         <ToggleSwitch x:Name="StartupToggle" Toggled="StartupToggle_Toggled" />
                     </toolkit:SettingsCard>
 
-                    <toolkit:SettingsCard Description="备份服务检查存档变化的间隔（秒），最小 1 秒" Header="备份频率">
+                    <toolkit:SettingsCard Header="{Binding [备份频率], Source={StaticResource Loc}}" Description="{Binding [备份服务检查存档变化的间隔（秒），最小 1 秒], Source={StaticResource Loc}}">
                         <toolkit:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE916;" />
                         </toolkit:SettingsCard.HeaderIcon>
@@ -75,8 +82,8 @@
                                    ValueChanged="IntervalNumberBox_ValueChanged" />
                     </toolkit:SettingsCard>
 
-                    <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="关于" />
-                    <toolkit:SettingsExpander Margin="0,0,0,36" Description="游戏存档自动备份" Header="游戏存档自动备份">
+                    <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="{Binding [关于], Source={StaticResource Loc}}" />
+                    <toolkit:SettingsExpander Margin="0,0,0,36" Header="{Binding [游戏存档自动备份], Source={StaticResource Loc}}" Description="{Binding [游戏存档自动备份], Source={StaticResource Loc}}">
                         <toolkit:SettingsExpander.HeaderIcon>
                             <FontIcon Glyph="&#xE7B8;" />
                         </toolkit:SettingsExpander.HeaderIcon>

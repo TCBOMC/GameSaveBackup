@@ -28,6 +28,7 @@ public sealed partial class TasksPage : Page
     private readonly ObservableCollection<BackupTask> _visibleTasks = new ObservableCollection<BackupTask>();
     private readonly HashSet<BackupTask> _watchedTasks = new HashSet<BackupTask>();
     private string _filter = string.Empty;
+    private int _intervalSeconds = AppSettings.DefaultBackupIntervalSeconds;
 
     public TasksPage()
     {
@@ -47,19 +48,33 @@ public sealed partial class TasksPage : Page
     private async void TasksPage_Loaded(object sender, RoutedEventArgs e)
     {
         UpdateSelectionButtons();
-        int seconds = await App.Instance.GetBackupIntervalAsync();
-        IntervalHint.Text = FormatIntervalText(seconds) + "检查一次文件哈希，内容有变化时自动生成备份";
+        _intervalSeconds = await App.Instance.GetBackupIntervalAsync();
+        ApplyIntervalHint();
+    }
+
+    public void RefreshLocalization()
+    {
+        ApplyIntervalHint();
+        UpdateEmptyState();
+        UpdateSelectionButtons();
+    }
+
+    private void ApplyIntervalHint()
+    {
+        string suffix = LocalizationService.Instance.Get("检查一次文件哈希，内容有变化时自动生成备份");
+        IntervalHint.Text = FormatIntervalText(_intervalSeconds) + suffix;
     }
 
     private static string FormatIntervalText(int seconds)
     {
+        LocalizationService loc = LocalizationService.Instance;
         int hours = seconds / 3600;
         int minutes = seconds % 3600 / 60;
         int rest = seconds % 60;
-        string text = "每";
-        if (hours > 0) text += hours + "小时";
-        if (minutes > 0) text += minutes + "分";
-        if (rest > 0) text += rest + "秒";
+        string text = loc.Get("每");
+        if (hours > 0) text += hours + loc.Get("小时");
+        if (minutes > 0) text += minutes + loc.Get("分");
+        if (rest > 0) text += rest + loc.Get("秒");
         return text;
     }
 
@@ -115,8 +130,9 @@ public sealed partial class TasksPage : Page
     {
         bool noTasks = App.Instance.Config.Tasks.Count == 0;
         bool noMatches = !noTasks && _visibleTasks.Count == 0;
-        if (noTasks) EmptyHint.Text = "还没有备份任务，点击右上角“新建任务”开始。";
-        else if (noMatches) EmptyHint.Text = "没有名称匹配“" + _filter + "”的任务。";
+        LocalizationService loc = LocalizationService.Instance;
+        if (noTasks) EmptyHint.Text = loc.Get("还没有备份任务，点击右上角“新建任务”开始。");
+        else if (noMatches) EmptyHint.Text = string.Format(loc.Get("没有名称匹配“{0}”的任务。"), _filter);
         EmptyHint.Visibility = noTasks || noMatches ? Visibility.Visible : Visibility.Collapsed;
         TaskList.Visibility = _visibleTasks.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
@@ -334,15 +350,16 @@ public sealed partial class TasksPage : Page
 
     private async Task CopySelectedAsync(List<BackupTask> selected)
     {
+        LocalizationService loc = LocalizationService.Instance;
         bool ok = await ClipboardCopyService.CopyAsync(selected);
         string message = ok
-            ? (selected.Count == 1 ? "已复制该任务的最新副本到剪贴板" : "已复制 " + selected.Count + " 个任务的文件夹到剪贴板")
-            : "没有找到可复制的副本";
+            ? (selected.Count == 1 ? loc.Get("已复制该任务的最新副本到剪贴板") : string.Format(loc.Get("已复制 {0} 个任务的文件夹到剪贴板"), selected.Count))
+            : loc.Get("没有找到可复制的副本");
         ContentDialog dialog = new ContentDialog
         {
-            Title = "复制最新副本",
+            Title = loc.Get("复制最新副本"),
             Content = message,
-            CloseButtonText = "确定",
+            CloseButtonText = loc.Get("确定"),
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = XamlRoot
         };
@@ -364,12 +381,13 @@ public sealed partial class TasksPage : Page
         var selected = _visibleTasks.Where(t => t.IsSelected).ToList();
         if (selected.Count == 0) return;
 
+        LocalizationService loc = LocalizationService.Instance;
         ContentDialog dialog = new ContentDialog
         {
-            Title = "删除任务",
-            Content = $"确定删除选中的 {selected.Count} 个备份任务吗？已生成的备份文件不会被删除。",
-            PrimaryButtonText = "删除",
-            CloseButtonText = "取消",
+            Title = loc.Get("删除任务"),
+            Content = string.Format(loc.Get("确定删除选中的 {0} 个备份任务吗？已生成的备份文件不会被删除。"), selected.Count),
+            PrimaryButtonText = loc.Get("删除"),
+            CloseButtonText = loc.Get("取消"),
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = XamlRoot
         };
