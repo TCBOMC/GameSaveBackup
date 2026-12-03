@@ -29,32 +29,35 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Border Height="84" Margin="0,0,12,8" Padding="12"
-                                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                                Background="{ThemeResource ControlFillColorDefaultBrush}"
                                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                 BorderThickness="1" CornerRadius="8" Tapped="Card_Tapped"
                                                 PointerEntered="Card_PointerEntered" PointerExited="Card_PointerExited">
-                                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                                <Border Grid.Column="0" Width="56" Height="56" CornerRadius="11" Margin="0,0,14,0" VerticalAlignment="Center">
-                                                    <Border.Background>
-                                                        <ImageBrush ImageSource="{Binding IconSource}" Stretch="UniformToFill" />
-                                                    </Border.Background>
-                                                </Border>
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
-                                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
-                                                        <Run Text="{Binding [最近 ], Source={StaticResource Loc}}" />
-                                                        <Run Text="{Binding LastBackupText}" />
-                                                    </TextBlock>
-                                                    <TextBlock FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
-                                                        <Run Text="{Binding CopyCount}" />
-                                                        <Run Text="{Binding [份副本], Source={StaticResource Loc}}" />
-                                                    </TextBlock>
-                                                </StackPanel>
-                                                <Button Grid.Column="2" Width="32" Height="32" Padding="0"
-                                                        VerticalAlignment="Center" HorizontalAlignment="Center"
-                                                        Click="EditButton_Click" Tapped="EditButton_Tapped">
-                                                    <FontIcon Glyph="&#xE70F;" FontSize="15" />
-                                                </Button>
+                                            <Grid>
+                                                <Border x:Name="HoverOverlay" Margin="-12" IsHitTestVisible="False" CornerRadius="7" Background="{ThemeResource SubtleFillColorSecondaryBrush}" Opacity="0" />
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <Border Grid.Column="0" Width="56" Height="56" CornerRadius="11" Margin="0,0,14,0" VerticalAlignment="Center">
+                                                        <Border.Background>
+                                                            <ImageBrush ImageSource="{Binding IconSource}" Stretch="UniformToFill" />
+                                                        </Border.Background>
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                                            <Run Text="{Binding [最近 ], Source={StaticResource Loc}}" />
+                                                            <Run Text="{Binding LastBackupText}" />
+                                                        </TextBlock>
+                                                        <TextBlock FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                                            <Run Text="{Binding CopyCount}" />
+                                                            <Run Text="{Binding [份副本], Source={StaticResource Loc}}" />
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="2" Width="32" Height="32" Padding="0"
+                                                            VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                            Click="EditButton_Click" Tapped="EditButton_Tapped">
+                                                        <FontIcon Glyph="&#xE70F;" FontSize="15" />
+                                                    </Button>
+                                                </Grid>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>

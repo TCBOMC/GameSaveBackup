@@ -8,20 +8,6 @@
 
     <Application.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="CardHoverBackgroundBrush" Color="#FFFBFBFC" />
-                    <SolidColorBrush x:Key="CardHoverBorderBrush" Color="#FFB0B2B4" />
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="CardHoverBackgroundBrush" Color="#FF3D4044" />
-                    <SolidColorBrush x:Key="CardHoverBorderBrush" Color="#FF222529" />
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="HighContrast">
-                    <SolidColorBrush x:Key="CardHoverBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
-                    <SolidColorBrush x:Key="CardHoverBorderBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
-                </ResourceDictionary>
-            </ResourceDictionary.ThemeDictionaries>
             <ResourceDictionary.MergedDictionaries>
                 <controls:XamlControlsResources />
                 <charts:XamlChartsResources />
