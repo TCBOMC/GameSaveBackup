@@ -9,6 +9,7 @@ internal sealed class BackendTrayIconService : IDisposable
 {
     private const string ClassName = "GameSaveBackupBackendTray";
     private const int MenuOpen = 1000;
+    private const int MenuStartup = 1500;
     private const int MenuExit = 9999;
     private const int MenuTaskBase = 2000;
 
@@ -134,7 +135,9 @@ internal sealed class BackendTrayIconService : IDisposable
             uint flags = NativeMethods.MF_STRING | (task.IsEnabled ? NativeMethods.MF_CHECKED : 0u);
             NativeMethods.AppendMenu(menu, flags, new IntPtr(MenuTaskBase + i), task.Name ?? string.Empty);
         }
-        if (tasks.Count > 0) NativeMethods.AppendMenu(menu, NativeMethods.MF_SEPARATOR, IntPtr.Zero, null);
+        NativeMethods.AppendMenu(menu, NativeMethods.MF_SEPARATOR, IntPtr.Zero, null);
+        uint startupFlags = NativeMethods.MF_STRING | (AppSettings.IsStartupEnabled() ? NativeMethods.MF_CHECKED : 0u);
+        NativeMethods.AppendMenu(menu, startupFlags, new IntPtr(MenuStartup), "开机自启");
         NativeMethods.AppendMenu(menu, NativeMethods.MF_STRING, new IntPtr(MenuExit), "退出");
 
         NativeMethods.GetCursorPos(out NativeMethods.Point point);
@@ -150,6 +153,11 @@ internal sealed class BackendTrayIconService : IDisposable
         if (command == MenuOpen)
         {
             _openFrontend();
+            return;
+        }
+        if (command == MenuStartup)
+        {
+            AppSettings.ToggleStartup();
             return;
         }
         if (command == MenuExit)

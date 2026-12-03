@@ -96,6 +96,14 @@ public sealed class AppSettings
         }
     }
 
+    public static void ToggleStartup()
+    {
+        bool enabled = !IsStartupEnabled();
+        AppSettings settings = new AppSettings { StartOnBoot = enabled };
+        settings.ApplyStartup();
+        AppLogger.Write("托盘切换开机自启为: " + enabled);
+    }
+
     public void ApplyStartup()
     {
         try
