@@ -118,7 +118,7 @@ public sealed partial class HomePage : Page
         TaskCards.ItemsSource = rows;
         GlobalSubtitle.Text = rows.Count == 0
             ? "当前没有正在备份的任务"
-            : rows.Count + " 个正在备份的任务 · 横条为活跃时间段，数字为该段备份份数 · 时间轴左端为现在，向右为过去";
+            : rows.Count + " 个正在备份的任务 · 横条为活跃时间段，数字为该段备份份数 · 时间轴右端为现在，向左为过去";
 
         bool hasTasks = rows.Count > 0;
         TimelineArea.Visibility = hasTasks ? Visibility.Visible : Visibility.Collapsed;
@@ -131,6 +131,34 @@ public sealed partial class HomePage : Page
         double totalWidth = spanHours * HourWidth;
         BuildAxis(AxisHeader, now, spanHours, totalWidth);
         BuildBars(BarsHost, allCopies, now, totalWidth, 84, index => Palette[index % Palette.Length]);
+        ScrollToNow(GlobalTimelineScroller);
+    }
+
+    /// <summary>时间轴翻转后"现在"在最右，首次加载滚到最右端。</summary>
+    private static void ScrollToNow(ScrollViewer scroller)
+    {
+        scroller.UpdateLayout();
+
+        // 首次构建时 ScrollViewer 可能尚未完成布局，ExtentWidth 仍是旧值，
+        // 直接 ChangeView 会滚到最左。等布局真正完成后再定位到最右端。
+        void Scroll()
+        {
+            double max = scroller.ExtentWidth - scroller.ViewportWidth;
+            if (max > 0) scroller.ChangeView(max, null, null, false);
+        }
+
+        if (scroller.ExtentWidth > scroller.ViewportWidth)
+        {
+            Scroll();
+            return;
+        }
+
+        void OnLayoutUpdated(object sender, object e)
+        {
+            scroller.LayoutUpdated -= OnLayoutUpdated;
+            Scroll();
+        }
+        scroller.LayoutUpdated += OnLayoutUpdated;
     }
 
     private static int ComputeSpanHours(IEnumerable<BackupTimeEntry> copies, DateTime now)
@@ -151,7 +179,7 @@ public sealed partial class HomePage : Page
 
         Brush accent = new SolidColorBrush(Color.FromArgb(255, 0, 120, 212));
         TextBlock nowLabel = new TextBlock { Text = "现在", FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = accent };
-        Canvas.SetLeft(nowLabel, 4);
+        Canvas.SetLeft(nowLabel, Math.Max(0, totalWidth - 44));
         Canvas.SetTop(nowLabel, 50);
         host.Children.Add(nowLabel);
 
@@ -165,13 +193,15 @@ public sealed partial class HomePage : Page
                 Height = tickHeight,
                 Background = new SolidColorBrush(major ? Color.FromArgb(255, 130, 140, 150) : Color.FromArgb(255, 190, 196, 202))
             };
-            Canvas.SetLeft(tick, hour * HourWidth);
+            Canvas.SetLeft(tick, totalWidth - hour * HourWidth);
             Canvas.SetTop(tick, 76 - tickHeight);
             host.Children.Add(tick);
 
             if (!major) continue;
             DateTime point = now.AddHours(-hour);
-            double labelLeft = Math.Clamp(hour * HourWidth - 34, 0, Math.Max(0, totalWidth - 76));
+            // 镜像原标签位置，使标签跟着刻度一起翻转，两端都不溢出画布
+            double oldLeft = Math.Clamp(hour * HourWidth - 34, 0, Math.Max(0, totalWidth - 76));
+            double labelLeft = totalWidth - oldLeft - 76;
             TextBlock dateLabel = new TextBlock { Text = point.ToString("yyyy-MM-dd"), FontSize = 11, Foreground = new SolidColorBrush(Color.FromArgb(255, 110, 118, 126)) };
             Canvas.SetLeft(dateLabel, labelLeft);
             Canvas.SetTop(dateLabel, 2);
@@ -213,7 +243,8 @@ public sealed partial class HomePage : Page
                 DateTime from = now.AddHours(-segment.EndHour);
                 DateTime to = now.AddHours(-segment.StartHour);
                 ToolTipService.SetToolTip(bar, from.ToString("yyyy-MM-dd HH:mm") + " ~ " + to.ToString("yyyy-MM-dd HH:mm") + " · " + segment.Count + " 份备份");
-                Canvas.SetLeft(bar, segment.StartHour * HourWidth);
+                // 镜像：横条左边缘 = 总宽 - 原左边缘 - 条宽；现在贴右，过去向左延伸
+                Canvas.SetLeft(bar, totalWidth - segment.StartHour * HourWidth - width);
                 Canvas.SetTop(bar, (rowHeight - 36) / 2);
                 row.Children.Add(bar);
             }
@@ -800,5 +831,6 @@ public sealed partial class HomePage : Page
             FileTimelineLabels.Children.Add(label);
         }
         BuildBars(FileBarsHost, rows, now, totalWidth, 84, index => Palette[index % Palette.Length]);
+        ScrollToNow(FileTimelineScroller);
     }
 }

@@ -145,7 +145,7 @@
                     Padding="16">
                     <StackPanel>
                         <TextBlock Text="各存档文件的备份活动时间表" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <TextBlock Text="横条为活跃时间段，数字为该段备份份数 · 时间轴左端为现在，向右为过去" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,12" />
+                        <TextBlock Text="横条为活跃时间段，数字为该段备份份数 · 时间轴右端为现在，向左为过去" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,12" />
                         <Grid ColumnDefinitions="240,*">
                             <StackPanel Grid.Column="0">
                                 <Border Height="76" />
