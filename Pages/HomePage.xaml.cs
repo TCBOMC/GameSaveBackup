@@ -252,29 +252,31 @@ public sealed partial class HomePage : Page
     /// <summary>由 MainWindow 的下拉栏调用：全局显示卡片，选中具体任务则显示详情。</summary>
     public void ApplyScope(string scope)
     {
-        if (string.IsNullOrEmpty(scope) || scope == GlobalScope)
+        bool isGlobal = string.IsNullOrEmpty(scope) || scope == GlobalScope;
+        if (isGlobal)
         {
-            DetailView.Visibility = Visibility.Collapsed;
-            GlobalView.Visibility = Visibility.Visible;
-            _ = LoadGlobalTimelineAsync();
+            // 任务→首页：仅当来源任务已启用（全局有卡片）才播放返回动画
+            bool animate = DetailView.Visibility == Visibility.Visible && _detailTask != null && _detailTask.IsEnabled && !_isFlying;
+            ReturnToGlobal(animate);
+            if (!animate) _ = LoadGlobalTimelineAsync();
             return;
         }
         BackupTask task = App.Instance.Config.Tasks.FirstOrDefault(t => t.Name == scope);
         if (task == null)
         {
-            DetailView.Visibility = Visibility.Collapsed;
-            GlobalView.Visibility = Visibility.Visible;
+            ReturnToGlobal(false);
             _ = LoadGlobalTimelineAsync();
             return;
         }
-        _ = ShowDetailAsync(task);
+        // 首页→任务才播动画；任务→任务（已在详情页）不播。任务必须在全局有卡片（已启用）。
+        bool animateEnter = GlobalView.Visibility == Visibility.Visible && task.IsEnabled && !_isFlying;
+        _ = ShowDetailAsync(task, animateEnter);
     }
 
-    private async Task ShowDetailAsync(BackupTask task)
+    private async Task ShowDetailAsync(BackupTask task, bool animate)
     {
         try
         {
-            bool animate = GlobalView.Visibility == Visibility.Visible && !_isFlying;
             Border sourceCard = animate ? FindCard(task) : null;
             Rect sourceRect = sourceCard != null ? GetRelativeBounds(sourceCard, RootGrid) : default;
 
@@ -361,8 +363,31 @@ public sealed partial class HomePage : Page
             RequestGlobalScope?.Invoke();
             return;
         }
+        ReturnToGlobal(_detailTask.IsEnabled);
+    }
 
+    /// <summary>从详情返回全局：haveCard=true 时播放飞回原卡片的动画，否则直接切换。</summary>
+    private void ReturnToGlobal(bool haveCard)
+    {
         BackupTask task = _detailTask;
+        if (task == null || DetailView.Visibility != Visibility.Visible)
+        {
+            RequestGlobalScope?.Invoke();
+            return;
+        }
+
+        if (!haveCard)
+        {
+            DetailView.Visibility = Visibility.Collapsed;
+            GlobalView.Visibility = Visibility.Visible;
+            DetailContent.Opacity = 1;
+            DetailCard.Visibility = Visibility.Visible;
+            _detailTask = null;
+            _originCard = null;
+            RequestGlobalScope?.Invoke();
+            return;
+        }
+
         Rect detailRect = GetRelativeBounds(DetailCard, RootGrid);
         DetailContent.Opacity = 0;
         GlobalView.Visibility = Visibility.Visible;
@@ -373,6 +398,8 @@ public sealed partial class HomePage : Page
         {
             DetailView.Visibility = Visibility.Collapsed;
             DetailContent.Opacity = 1;
+            _detailTask = null;
+            _originCard = null;
             RequestGlobalScope?.Invoke();
             return;
         }

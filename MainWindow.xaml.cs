@@ -11,6 +11,7 @@ using GameSaveBackup.Services;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Windows.Foundation;
 using Windows.Graphics;
 
@@ -51,6 +52,7 @@ public partial class MainWindow : Window
         ApplyTheme(_settings.Theme);
         ApplyNavigationStyle(_settings.NavigationStyle);
         ScopeComboBox.ItemsSource = _scopeOptions;
+        ScopeComboBox.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler(ScopeComboBox_PointerWheelChanged), true);
         RefreshScopeOptions();
         foreach (BackupTask task in App.Instance.Config.Tasks)
         {
@@ -90,6 +92,18 @@ public partial class MainWindow : Window
         if (_suppressScopeApply) return;
         string scope = ScopeComboBox.SelectedItem as string;
         if (!string.IsNullOrEmpty(scope)) _homePage?.ApplyScope(scope);
+    }
+
+    private void ScopeComboBox_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
+    {
+        if (ScopeComboBox.Visibility != Visibility.Visible || _scopeOptions.Count == 0) return;
+        int delta = e.GetCurrentPoint(ScopeComboBox).Properties.MouseWheelDelta;
+        if (delta == 0) return;
+        int index = ScopeComboBox.SelectedIndex;
+        if (index < 0) index = 0;
+        int next = index - Math.Sign(delta);
+        ScopeComboBox.SelectedIndex = Math.Clamp(next, 0, _scopeOptions.Count - 1);
+        e.Handled = true;
     }
 
     private void ConfigTasks_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
