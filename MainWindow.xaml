@@ -13,17 +13,6 @@
     </Window.SystemBackdrop>
 
     <Grid x:Name="RootGrid">
-        <Grid.Resources>
-            <AutoSuggestBox
-                x:Key="TaskSearchBox"
-                MaxWidth="580"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Center"
-                KeyboardAcceleratorPlacementMode="Hidden"
-                PlaceholderText="搜索任务"
-                QueryIcon="Find"
-                TextChanged="SearchBox_TextChanged" />
-        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

@@ -35,7 +35,15 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        _searchBox = (AutoSuggestBox)RootGrid.Resources["TaskSearchBox"];
+        _searchBox = new AutoSuggestBox
+        {
+            MaxWidth = 580,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Center,
+            PlaceholderText = "搜索任务",
+            QueryIcon = new SymbolIcon(Symbol.Find)
+        };
+        _searchBox.TextChanged += SearchBox_TextChanged;
         _settings = AppSettings.Load();
         SetWindowIcon();
         ExtendsContentIntoTitleBar = true;
