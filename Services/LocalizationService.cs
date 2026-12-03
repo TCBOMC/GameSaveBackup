@@ -179,13 +179,23 @@ public sealed class LocalizationService : INotifyPropertyChanged
         if (hasRealLanguage && systemOption == null)
         {
             systemOption = new LanguageOption { Code = SystemLanguage, DisplayName = "跟随系统" };
-            _languages.Add(systemOption);
+            _languages.Insert(0, systemOption);
         }
         else if (!hasRealLanguage && systemOption != null)
         {
             _languages.Remove(systemOption);
+            systemOption = null;
         }
-        if (systemOption != null) systemOption.DisplayName = Get("跟随系统");
+        if (systemOption != null)
+        {
+            systemOption.DisplayName = Get("跟随系统");
+            // 增量扫描新增语言时，确保“跟随系统”始终排在第一项
+            if (_languages.Count > 0 && !ReferenceEquals(_languages[0], systemOption))
+            {
+                _languages.Remove(systemOption);
+                _languages.Insert(0, systemOption);
+            }
+        }
     }
 
     private void ApplyLanguage(string desired)
