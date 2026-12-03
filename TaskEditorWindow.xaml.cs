@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using GameSaveBackup.Models;
 using GameSaveBackup.Services;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -24,8 +24,6 @@ public sealed partial class TaskEditorWindow : Window
     private readonly bool _editing;
     private readonly BackupTask _task;
     private readonly ObservableCollection<SourceFileEntry> _files = new ObservableCollection<SourceFileEntry>();
-    private NativeMethods.SubclassProc _subclassProc;
-    private bool _subclassInstalled;
     private string _iconPath;
 
     public TaskEditorWindow(BackupTask task)
@@ -41,11 +39,14 @@ public sealed partial class TaskEditorWindow : Window
         DeleteButton.Visibility = _editing ? Visibility.Visible : Visibility.Collapsed;
         FileList.ItemsSource = _files;
 
-        AppWindow.Resize(new SizeInt32(600, 900));
-        CenterWindow();
+        // 逻辑像素（DIP）：WinUI 按当前显示器 DPI 自动换算，避免不同缩放下窗口大小不一致
+        // 逻辑像素(DIP)：原 150% 缩放物理像素 600×900 除以 1.5
+        Width = 400;
+        Height = 600;
+        MinWidth = 400;
+        MinHeight = 600;
         SetWindowIcon();
-        InstallMinSizeHook();
-        Closed += TaskEditorWindow_Closed;
+        Activated += TaskEditorWindow_Activated;
 
         if (_editing)
         {
@@ -61,33 +62,14 @@ public sealed partial class TaskEditorWindow : Window
         }
     }
 
-    private void InstallMinSizeHook()
-    {
-        IntPtr hwnd = new IntPtr(unchecked((long)AppWindow.Id.Value));
-        _subclassProc = OnWindowMessage;
-        _subclassInstalled = NativeMethods.SetWindowSubclass(hwnd, _subclassProc, IntPtr.Zero, IntPtr.Zero);
-        if (!_subclassInstalled) AppLogger.Write("编辑器窗口最小尺寸钩子安装失败: " + Marshal.GetLastWin32Error());
-    }
+    private bool _centered;
 
-    private IntPtr OnWindowMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam, IntPtr idSubclass, IntPtr refData)
+    private void TaskEditorWindow_Activated(object sender, WindowActivatedEventArgs args)
     {
-        if (msg == NativeMethods.WM_GETMINMAXINFO && lParam != IntPtr.Zero)
-        {
-            NativeMethods.MinMaxInfo info = Marshal.PtrToStructure<NativeMethods.MinMaxInfo>(lParam);
-            info.ptMinTrackSize.X = 600;
-            info.ptMinTrackSize.Y = 900;
-            Marshal.StructureToPtr(info, lParam, false);
-            return IntPtr.Zero;
-        }
-        return NativeMethods.DefSubclassProc(hWnd, msg, wParam, lParam);
-    }
-
-    private void TaskEditorWindow_Closed(object sender, WindowEventArgs args)
-    {
-        if (!_subclassInstalled) return;
-        IntPtr hwnd = new IntPtr(unchecked((long)AppWindow.Id.Value));
-        NativeMethods.RemoveWindowSubclass(hwnd, _subclassProc, IntPtr.Zero);
-        _subclassInstalled = false;
+        if (_centered) return;
+        _centered = true;
+        // 延后一轮消息循环，确保 Width/Height 已应用、AppWindow.Size 是换算后的真实尺寸
+        DispatcherQueue.GetForCurrentThread().TryEnqueue(CenterWindow);
     }
 
     private void SetBackdrop()

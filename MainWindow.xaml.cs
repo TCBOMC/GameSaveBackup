@@ -4,7 +4,6 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using GameSaveBackup.Models;
 using GameSaveBackup.Pages;
 using GameSaveBackup.Services;
@@ -13,14 +12,11 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.Foundation;
-using Windows.Graphics;
 
 namespace GameSaveBackup;
 
 public partial class MainWindow : Window
 {
-    private NativeMethods.SubclassProc _subclassProc;
-    private bool _subclassInstalled;
     private bool _closing;
     private AppSettings _settings;
     private OverlappedPresenter _windowPresenter;
@@ -49,8 +45,11 @@ public partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
-        AppWindow.Resize(new SizeInt32(1591, 1084));
-        InstallMinSizeHook();
+        // 逻辑像素(DIP)：WinUI 按 DPI 自动换算
+        Width = 1050;
+        Height = 716;
+        MinWidth = 730;
+        MinHeight = 540;
         Closed += MainWindow_Closed;
         if (AppWindow.Presenter is OverlappedPresenter presenter)
         {
@@ -180,35 +179,8 @@ public partial class MainWindow : Window
         _windowState = _windowPresenter.State;
     }
 
-    private void InstallMinSizeHook()
-    {
-        IntPtr hwnd = new IntPtr(unchecked((long)AppWindow.Id.Value));
-        _subclassProc = OnWindowMessage;
-        _subclassInstalled = NativeMethods.SetWindowSubclass(hwnd, _subclassProc, IntPtr.Zero, IntPtr.Zero);
-        if (!_subclassInstalled) AppLogger.Write("主页窗口最小尺寸钩子安装失败: " + Marshal.GetLastWin32Error());
-    }
-
-    private IntPtr OnWindowMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam, IntPtr idSubclass, IntPtr refData)
-    {
-        if (msg == NativeMethods.WM_GETMINMAXINFO && lParam != IntPtr.Zero)
-        {
-            NativeMethods.MinMaxInfo info = Marshal.PtrToStructure<NativeMethods.MinMaxInfo>(lParam);
-            info.ptMinTrackSize.X = 1117;
-            info.ptMinTrackSize.Y = 820;
-            Marshal.StructureToPtr(info, lParam, false);
-            return IntPtr.Zero;
-        }
-        return NativeMethods.DefSubclassProc(hWnd, msg, wParam, lParam);
-    }
-
     private void MainWindow_Closed(object sender, WindowEventArgs args)
     {
-        if (_subclassInstalled)
-        {
-            IntPtr hwnd = new IntPtr(unchecked((long)AppWindow.Id.Value));
-            NativeMethods.RemoveWindowSubclass(hwnd, _subclassProc, IntPtr.Zero);
-            _subclassInstalled = false;
-        }
         if (!_closing)
         {
             _closing = true;
