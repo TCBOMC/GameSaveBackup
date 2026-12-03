@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="en_US">
+<TS version="2.1" displayName="English" language="en_US">
 <context>
     <name>Common</name>
     <message><source>游戏存档自动备份</source><translation>Game Save Auto Backup</translation></message>

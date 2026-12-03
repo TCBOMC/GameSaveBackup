@@ -29,6 +29,8 @@ public sealed partial class SettingsPage : Page
 
     private void SettingsPage_Loaded(object sender, RoutedEventArgs e)
     {
+        // 每次进入设置页都重新扫描 lang 目录，用户自行放入的本地化文件会立即出现
+        LocalizationService.Instance.ReloadLanguages();
         for (int i = 0; i < ThemeCombo.Items.Count; i++)
         {
             if ((ThemeCombo.Items[i] as ComboBoxItem)?.Tag?.ToString() == _settings.Theme)

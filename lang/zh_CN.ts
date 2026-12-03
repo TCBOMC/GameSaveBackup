@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="zh_CN">
+<TS version="2.1" displayName="简体中文" language="zh_CN">
 <context>
     <name>Common</name>
     <message><source>游戏存档自动备份</source><translation>游戏存档自动备份</translation></message>
