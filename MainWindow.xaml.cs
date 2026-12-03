@@ -74,6 +74,14 @@ public partial class MainWindow : Window
         _homePage = RootFrame.Content as HomePage;
         AttachHomePage();
         NavView.SelectedItem = HomeItem;
+        ApplyTitle();
+    }
+
+    private void ApplyTitle()
+    {
+        string appTitle = LocalizationService.Instance.Get("游戏存档自动备份");
+        Title = appTitle;
+        AppTitleBar.Title = appTitle;
     }
 
     private void AttachHomePage()
@@ -279,7 +287,7 @@ public partial class MainWindow : Window
 
     public void RefreshLocalization()
     {
-        Title = LocalizationService.Instance.Get("游戏存档自动备份");
+        ApplyTitle();
         _searchBox.PlaceholderText = LocalizationService.Instance.Get("搜索任务");
         RefreshScopeDisplay();
         if (RootFrame.Content is TasksPage tasksPage) tasksPage.RefreshLocalization();

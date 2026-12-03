@@ -32,6 +32,9 @@
     <message><source>退出</source><translation>Exit</translation></message>
     <message><source>开机自启</source><translation>Start on boot</translation></message>
     <message><source>提示</source><translation>Tip</translation></message>
+    <message><source>存档文件</source><translation>Save files</translation></message>
+    <message><source>副本数</source><translation>Backup count</translation></message>
+    <message><source>搜索任务</source><translation>Search tasks</translation></message>
 </context>
 <context>
     <name>SettingsPage</name>

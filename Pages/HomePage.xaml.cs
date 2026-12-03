@@ -179,7 +179,7 @@ public sealed partial class HomePage : Page
         host.Width = totalWidth;
 
         Brush accent = new SolidColorBrush(Color.FromArgb(255, 0, 120, 212));
-        TextBlock nowLabel = new TextBlock { Text = "现在", FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = accent };
+        TextBlock nowLabel = new TextBlock { Text = LocalizationService.Instance.Get("现在"), FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = accent };
         Canvas.SetLeft(nowLabel, Math.Max(0, totalWidth - 44));
         Canvas.SetTop(nowLabel, 50);
         host.Children.Add(nowLabel);
@@ -333,7 +333,7 @@ public sealed partial class HomePage : Page
             if (_detailTask != task) return;
             DetailCopies.Text = copies.Count.ToString();
             DateTime? last = copies.Count == 0 ? (DateTime?)null : copies.Max(c => c.Time);
-            DetailLast.Text = last.HasValue ? last.Value.ToString("yyyy-MM-dd HH:mm") : "暂无备份";
+            DetailLast.Text = last.HasValue ? last.Value.ToString("yyyy-MM-dd HH:mm") : LocalizationService.Instance.Get("暂无备份");
 
             if (animate && sourceCard != null && sourceRect.Width > 0)
             {

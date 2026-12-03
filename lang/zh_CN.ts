@@ -32,6 +32,9 @@
     <message><source>退出</source><translation>退出</translation></message>
     <message><source>开机自启</source><translation>开机自启</translation></message>
     <message><source>提示</source><translation>提示</translation></message>
+    <message><source>存档文件</source><translation>存档文件</translation></message>
+    <message><source>副本数</source><translation>副本数</translation></message>
+    <message><source>搜索任务</source><translation>搜索任务</translation></message>
 </context>
 <context>
     <name>SettingsPage</name>
