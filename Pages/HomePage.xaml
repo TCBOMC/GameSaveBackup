@@ -167,8 +167,55 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- 卡片飞行动画覆盖层 -->
-        <Canvas x:Name="FlyCanvas" IsHitTestVisible="False" Visibility="Collapsed" />
+        <!-- 卡片飞行动画覆盖层：画笔用 ThemeResource，随元素实际主题自动解析 -->
+        <Canvas x:Name="FlyCanvas" IsHitTestVisible="False" Visibility="Collapsed">
+            <Border x:Name="FlyShell" Padding="14" BorderThickness="1" CornerRadius="8" IsHitTestVisible="False"
+                    Background="{ThemeResource ControlFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                <Grid x:Name="FlyContent">
+                    <Grid.RenderTransform>
+                        <TranslateTransform x:Name="FlyContentTransform" />
+                    </Grid.RenderTransform>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Rectangle x:Name="FlyIcon" Grid.Column="0" Width="56" Height="56" RadiusX="11" RadiusY="11" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <Rectangle.Fill>
+                            <ImageBrush x:Name="FlyIconBrush" Stretch="UniformToFill" />
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <Border x:Name="FlyGap" Grid.Column="1" Width="14" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                        <TextBlock x:Name="FlyName" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                        <Border x:Name="FlyTextGap" Height="3" />
+                        <Border x:Name="FlyInfoHost" Height="35">
+                            <Grid>
+                                <StackPanel x:Name="FlyHomeInfo" Spacing="3" VerticalAlignment="Center">
+                                    <TextBlock x:Name="FlyHomeLast" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="FlyHomeCopies" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                <StackPanel x:Name="FlyDetailInfo" Spacing="8" VerticalAlignment="Center" Opacity="0">
+                                    <TextBlock x:Name="FlyDetailPath" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="FlyDetailFiles" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="FlyDetailCopies" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                    <Button x:Name="FlyEdit" Grid.Column="3" Width="32" Height="32" Padding="0" IsHitTestVisible="False"
+                            VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Button.RenderTransform>
+                            <TranslateTransform x:Name="FlyEditTransform" />
+                        </Button.RenderTransform>
+                        <FontIcon x:Name="FlyEditIcon" Glyph="&#xE70F;" FontSize="15" />
+                    </Button>
+                </Grid>
+            </Border>
+        </Canvas>
 
     </Grid>
 </Page>

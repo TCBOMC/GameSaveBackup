@@ -515,110 +515,30 @@ public sealed partial class HomePage : Page
         return null;
     }
 
-    /// <summary>飞行卡片：单一元素结构，位置/尺寸/图标/字号各自做真实属性动画，不做整卡位图缩放。</summary>
+    /// <summary>飞行卡片：XAML 预定义结构，ThemeResource 自动跟随主题；此处只填内容并绑定动画字段。</summary>
     private void CreateFlyCard(BackupTask task, Rect homeRect, Rect detailRect, string copiesText, string lastText, bool forward)
     {
-        Brush cardBg = Application.Current.Resources["CardBackgroundFillColorDefaultBrush"] as Brush ?? new SolidColorBrush(Color.FromArgb(255, 243, 243, 243));
-        Brush cardBorder = Application.Current.Resources["CardStrokeColorDefaultBrush"] as Brush ?? new SolidColorBrush(Color.FromArgb(255, 220, 220, 220));
-        Brush secondary = Application.Current.Resources["TextFillColorSecondaryBrush"] as Brush ?? new SolidColorBrush(Color.FromArgb(255, 100, 100, 100));
-        Brush primary = Application.Current.Resources["TextFillColorPrimaryBrush"] as Brush ?? new SolidColorBrush(Color.FromArgb(255, 20, 20, 20));
+        _flyShell = FlyShell;
+        _flyContentTransform = FlyContentTransform;
+        _flyIcon = FlyIcon;
+        _flyGap = FlyGap;
+        _flyName = FlyName;
+        _flyTextGap = FlyTextGap;
+        _flyInfoHost = FlyInfoHost;
+        _flyHomeInfo = FlyHomeInfo;
+        _flyDetailInfo = FlyDetailInfo;
+        _flyEdit = FlyEdit;
+        _flyEditIcon = FlyEditIcon;
+        _flyEditTransform = FlyEditTransform;
 
-        // 图标等比填充，尺寸动画时按新边界重新绘制，不会被拉变形
-        // 用 Rectangle 的 RadiusX/RadiusY 承载圆角，这两个是 double 属性，Storyboard 可直接驱动
-        double initialRadius = forward ? HomeIconRadius : DetailIconRadius;
-        _flyIcon = new Microsoft.UI.Xaml.Shapes.Rectangle
-        {
-            Width = 56,
-            Height = 56,
-            RadiusX = initialRadius,
-            RadiusY = initialRadius,
-            VerticalAlignment = VerticalAlignment.Center,
-            Fill = new ImageBrush { ImageSource = task.IconSource, Stretch = Stretch.UniformToFill }
-        };
-        Grid.SetColumn(_flyIcon, 0);
+        FlyIconBrush.ImageSource = task.IconSource;
+        FlyName.Text = task.Name;
+        FlyHomeLast.Text = LocalizationService.Instance.Get("最近 ") + lastText;
+        FlyHomeCopies.Text = copiesText + " " + LocalizationService.Instance.Get("份副本");
+        FlyDetailPath.Text = LocalizationService.Instance.Get("备份目录：") + task.BackupFolderPath;
+        FlyDetailFiles.Text = LocalizationService.Instance.Get("存档文件：") + string.Join("、", task.Files.Select(f => Path.GetFileName(f.Path)));
+        FlyDetailCopies.Text = LocalizationService.Instance.Get("副本数：") + copiesText + "  " + LocalizationService.Instance.Get("最近备份：") + lastText;
 
-        // 图标与文字的间距单独成列：主页 14、详情 24，动画两端各自贴合真实卡片
-        _flyGap = new Border { Width = 14 };
-        Grid.SetColumn(_flyGap, 1);
-
-        // 字号动画让文字真实重排，不靠缩放放大位图
-        _flyName = new TextBlock
-        {
-            Text = task.Name,
-            FontSize = 14,
-            FontWeight = FontWeights.SemiBold,
-            Foreground = primary,
-            VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis
-        };
-
-        // 信息区高度与标题间距都随动画变化，使文本块总高在两端精确等于真实卡片
-        _flyHomeInfo = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
-        _flyHomeInfo.Children.Add(new TextBlock { Text = LocalizationService.Instance.Get("最近 ") + lastText, FontSize = 12, Foreground = secondary });
-        _flyHomeInfo.Children.Add(new TextBlock { Text = copiesText + " " + LocalizationService.Instance.Get("份副本"), FontSize = 12, Foreground = secondary });
-
-        _flyDetailInfo = new StackPanel { Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Opacity = 0 };
-        _flyDetailInfo.Children.Add(new TextBlock { Text = LocalizationService.Instance.Get("备份目录：") + task.BackupFolderPath, FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
-        _flyDetailInfo.Children.Add(new TextBlock { Text = LocalizationService.Instance.Get("存档文件：") + string.Join("、", task.Files.Select(f => Path.GetFileName(f.Path))), FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
-        _flyDetailInfo.Children.Add(new TextBlock { Text = LocalizationService.Instance.Get("副本数：") + copiesText + "  " + LocalizationService.Instance.Get("最近备份：") + lastText, FontSize = 13, Foreground = secondary, TextTrimming = TextTrimming.CharacterEllipsis });
-
-        Grid infoStack = new Grid();
-        infoStack.Children.Add(_flyHomeInfo);
-        infoStack.Children.Add(_flyDetailInfo);
-
-        // 主页信息 2 行约 35px、详情信息 3 行约 67px，高度随动画变化
-        _flyInfoHost = new Border { Child = infoStack, Height = forward ? 35 : 67 };
-        // 标题与信息间距：主页卡片 Spacing=3、详情卡片 Spacing=8
-        _flyTextGap = new Border { Height = forward ? 3 : 8 };
-
-        StackPanel text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(_flyName);
-        text.Children.Add(_flyTextGap);
-        text.Children.Add(_flyInfoHost);
-        Grid.SetColumn(text, 2);
-
-        // 内容整体做位移补偿飞行卡片与真实卡片的 Padding 差，只平移不缩放
-        _flyContentTransform = new TranslateTransform();
-        Grid content = new Grid { RenderTransform = _flyContentTransform };
-        content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        content.Children.Add(_flyIcon);
-        content.Children.Add(_flyGap);
-        content.Children.Add(text);
-
-        // 编辑按钮：content 的 translateX 为对齐左侧图标会带动右侧按钮反向偏移，用独立 transform 抵消
-        _flyEditTransform = new TranslateTransform();
-        _flyEditIcon = new FontIcon { Glyph = "\uE70F", FontSize = forward ? 15 : 18 };
-        _flyEdit = new Button
-        {
-            Width = forward ? 32 : 40,
-            Height = forward ? 32 : 40,
-            Padding = new Thickness(0),
-            VerticalAlignment = VerticalAlignment.Center,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            RenderTransform = _flyEditTransform,
-            Content = _flyEditIcon
-        };
-        Grid.SetColumn(_flyEdit, 3);
-        content.Children.Add(_flyEdit);
-
-        _flyShell = new Border
-        {
-            Width = homeRect.Width,
-            Height = homeRect.Height,
-            Padding = new Thickness(FlyPadding),
-            Background = cardBg,
-            BorderBrush = cardBorder,
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8),
-            Child = content,
-            IsHitTestVisible = false
-        };
-
-        FlyCanvas.Children.Clear();
-        FlyCanvas.Children.Add(_flyShell);
         FlyCanvas.Visibility = Visibility.Visible;
     }
 
@@ -751,7 +671,6 @@ public sealed partial class HomePage : Page
     private void FinishFly()
     {
         FlyCanvas.Visibility = Visibility.Collapsed;
-        FlyCanvas.Children.Clear();
         _flyShell = null;
         _flyContentTransform = null;
         _flyIcon = null;
