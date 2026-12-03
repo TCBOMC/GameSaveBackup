@@ -40,6 +40,9 @@ public sealed partial class HomePage : Page
     private Border _flyInfoHost;      // 信息区高度（主页2行35 / 详情3行67）
     private StackPanel _flyHomeInfo;
     private StackPanel _flyDetailInfo;
+    private Button _flyEdit;              // 飞行卡片右侧编辑按钮
+    private FontIcon _flyEditIcon;
+    private TranslateTransform _flyEditTransform; // 补偿两端 padding 差，让按钮右边缘贴合真实卡片
 
     private static readonly Color[] Palette =
     {
@@ -355,6 +358,22 @@ public sealed partial class HomePage : Page
         }
     }
 
+    private void EditButton_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TaskRow row) App.Instance.OpenEditor(row.Task);
+    }
+
+    private void EditButton_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        // 阻止编辑按钮的点击冒泡到卡片，避免同时打开详情
+        e.Handled = true;
+    }
+
+    private void DetailEditButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_detailTask != null) App.Instance.OpenEditor(_detailTask);
+    }
+
     private void BackButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isFlying) return;
@@ -522,9 +541,26 @@ public sealed partial class HomePage : Page
         content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         content.Children.Add(_flyIcon);
         content.Children.Add(_flyGap);
         content.Children.Add(text);
+
+        // 编辑按钮：content 的 translateX 为对齐左侧图标会带动右侧按钮反向偏移，用独立 transform 抵消
+        _flyEditTransform = new TranslateTransform();
+        _flyEditIcon = new FontIcon { Glyph = "\uE70F", FontSize = forward ? 15 : 18 };
+        _flyEdit = new Button
+        {
+            Width = forward ? 32 : 40,
+            Height = forward ? 32 : 40,
+            Padding = new Thickness(0),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            RenderTransform = _flyEditTransform,
+            Content = _flyEditIcon
+        };
+        Grid.SetColumn(_flyEdit, 3);
+        content.Children.Add(_flyEdit);
 
         _flyShell = new Border
         {
@@ -567,11 +603,22 @@ public sealed partial class HomePage : Page
         double endTextGap = forward ? 8 : 3;
         double startInfoHeight = forward ? 35 : 67;
         double endInfoHeight = forward ? 67 : 35;
+        double startEditSize = forward ? 32 : 40;
+        double endEditSize = forward ? 40 : 32;
+        double startEditFont = forward ? 15 : 18;
+        double endEditFont = forward ? 18 : 15;
+        // content 整体平移使左图标对齐，右侧按钮因此反向偏移 2 倍位移，用 -2*shift 抵消
+        double startEditShift = -2 * startShift;
+        double endEditShift = -2 * endShift;
 
         _flyContentTransform.X = startShift;
         _flyGap.Width = startGap;
         _flyTextGap.Height = startTextGap;
         _flyInfoHost.Height = startInfoHeight;
+        _flyEditTransform.X = startEditShift;
+        _flyEdit.Width = startEditSize;
+        _flyEdit.Height = startEditSize;
+        _flyEditIcon.FontSize = startEditFont;
         _flyShell.Width = forward ? homeRect.Width : detailRect.Width;
         _flyShell.Height = forward ? homeRect.Height : detailRect.Height;
         Canvas.SetLeft(_flyShell, startX);
@@ -607,6 +654,10 @@ public sealed partial class HomePage : Page
         AddFlyAnimation(storyboard, _flyGap, "Width", startGap, endGap, duration, ease);
         AddFlyAnimation(storyboard, _flyTextGap, "Height", startTextGap, endTextGap, duration, ease);
         AddFlyAnimation(storyboard, _flyInfoHost, "Height", startInfoHeight, endInfoHeight, duration, ease);
+        AddFlyAnimation(storyboard, _flyEdit, "Width", startEditSize, endEditSize, duration, ease);
+        AddFlyAnimation(storyboard, _flyEdit, "Height", startEditSize, endEditSize, duration, ease);
+        AddFlyAnimation(storyboard, _flyEditIcon, "FontSize", startEditFont, endEditFont, duration, ease);
+        AddFlyAnimation(storyboard, _flyEditTransform, "X", startEditShift, endEditShift, duration, ease);
 
         Duration crossDuration = new Duration(TimeSpan.FromMilliseconds(110));
         TimeSpan crossBegin = TimeSpan.FromMilliseconds(75);
@@ -668,6 +719,9 @@ public sealed partial class HomePage : Page
         _flyInfoHost = null;
         _flyHomeInfo = null;
         _flyDetailInfo = null;
+        _flyEdit = null;
+        _flyEditIcon = null;
+        _flyEditTransform = null;
         _isFlying = false;
     }
 

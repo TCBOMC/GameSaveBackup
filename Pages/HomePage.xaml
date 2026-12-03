@@ -32,7 +32,7 @@
                                                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                 BorderThickness="1" CornerRadius="8" Tapped="Card_Tapped">
-                                            <Grid ColumnDefinitions="Auto,*">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
                                                 <Border Grid.Column="0" Width="56" Height="56" CornerRadius="11" Margin="0,0,14,0" VerticalAlignment="Center">
                                                     <Border.Background>
                                                         <ImageBrush ImageSource="{Binding IconSource}" Stretch="UniformToFill" />
@@ -49,6 +49,11 @@
                                                         <Run Text=" 份副本" />
                                                     </TextBlock>
                                                 </StackPanel>
+                                                <Button Grid.Column="2" Width="32" Height="32" Padding="0"
+                                                        VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                        Click="EditButton_Click" Tapped="EditButton_Tapped">
+                                                    <FontIcon Glyph="&#xE70F;" FontSize="15" />
+                                                </Button>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
@@ -83,7 +88,7 @@
                     BorderThickness="1"
                     CornerRadius="8"
                     Padding="24">
-                    <Grid ColumnDefinitions="Auto,*">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
                         <Border Grid.Column="0" Width="120" Height="120" CornerRadius="20" Margin="0,0,24,0">
                             <Border.Background>
                                 <ImageBrush x:Name="DetailIconBrush" Stretch="UniformToFill" />
@@ -106,6 +111,11 @@
                                 <TextBlock x:Name="DetailLast" FontSize="13" />
                             </StackPanel>
                         </StackPanel>
+                        <Button Grid.Column="2" Width="40" Height="40" Padding="0"
+                                VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Click="DetailEditButton_Click">
+                            <FontIcon Glyph="&#xE70F;" FontSize="18" />
+                        </Button>
                     </Grid>
                 </Border>
 
