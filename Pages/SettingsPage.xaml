@@ -31,7 +31,7 @@
                         <RepositionThemeTransition />
                     </StackPanel.ChildrenTransitions>
 
-                    <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="外观与行为" />
+                    <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="外观" />
 
                     <toolkit:SettingsCard Description="选择应用显示的主题" Header="应用主题">
                         <toolkit:SettingsCard.HeaderIcon>
@@ -54,11 +54,25 @@
                         </ComboBox>
                     </toolkit:SettingsCard>
 
+                    <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="行为" />
+
                     <toolkit:SettingsCard Description="开机时在后台自动启动备份服务" Header="开机自启">
                         <toolkit:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE7E8;" />
                         </toolkit:SettingsCard.HeaderIcon>
                         <ToggleSwitch x:Name="StartupToggle" Toggled="StartupToggle_Toggled" />
+                    </toolkit:SettingsCard>
+
+                    <toolkit:SettingsCard Description="备份服务检查存档变化的间隔（秒），最小 1 秒" Header="备份频率">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE916;" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <NumberBox x:Name="IntervalNumberBox"
+                                   Minimum="1"
+                                   Maximum="86400"
+                                   SmallChange="1"
+                                   SpinButtonPlacementMode="Compact"
+                                   ValueChanged="IntervalNumberBox_ValueChanged" />
                     </toolkit:SettingsCard>
 
                     <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="关于" />

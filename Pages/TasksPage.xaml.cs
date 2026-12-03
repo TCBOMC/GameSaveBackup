@@ -40,8 +40,27 @@ public sealed partial class TasksPage : Page
             _watchedTasks.Add(task);
         }
         ApplyFilter(string.Empty);
-        Loaded += (_, _) => UpdateSelectionButtons();
+        Loaded += TasksPage_Loaded;
         Unloaded += TasksPage_Unloaded;
+    }
+
+    private async void TasksPage_Loaded(object sender, RoutedEventArgs e)
+    {
+        UpdateSelectionButtons();
+        int seconds = await App.Instance.GetBackupIntervalAsync();
+        IntervalHint.Text = FormatIntervalText(seconds) + "检查一次文件哈希，内容有变化时自动生成备份";
+    }
+
+    private static string FormatIntervalText(int seconds)
+    {
+        int hours = seconds / 3600;
+        int minutes = seconds % 3600 / 60;
+        int rest = seconds % 60;
+        string text = "每";
+        if (hours > 0) text += hours + "小时";
+        if (minutes > 0) text += minutes + "分";
+        if (rest > 0) text += rest + "秒";
+        return text;
     }
 
     private void TasksPage_Unloaded(object sender, RoutedEventArgs e)

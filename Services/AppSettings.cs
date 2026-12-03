@@ -11,9 +11,13 @@ public sealed class AppSettings
     private const string RunValueName = "GameSaveBackup";
     private const string BackendArgument = "--backend";
 
+    public const int DefaultBackupIntervalSeconds = 60;
+    public const int MinBackupIntervalSeconds = 1;
+
     public string Theme { get; set; } = "Default";
     public string NavigationStyle { get; set; } = "Left";
     public bool StartOnBoot { get; set; }
+    public int BackupIntervalSeconds { get; set; } = DefaultBackupIntervalSeconds;
 
     private static string SettingsPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameSaveBackup", "ui-settings.json");
 
@@ -27,6 +31,7 @@ public sealed class AppSettings
                 settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath)) ?? new AppSettings();
                 if (settings.Theme != "Light" && settings.Theme != "Dark") settings.Theme = "Default";
                 if (settings.NavigationStyle != "Top") settings.NavigationStyle = "Left";
+                if (settings.BackupIntervalSeconds < MinBackupIntervalSeconds) settings.BackupIntervalSeconds = DefaultBackupIntervalSeconds;
             }
             else settings = new AppSettings();
         }

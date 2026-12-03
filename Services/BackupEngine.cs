@@ -15,6 +15,7 @@ public sealed class BackupEngine
     private readonly ConfigVersion _version;
     private Timer _timer;
     private int _running;
+    private int _intervalSeconds = AppSettings.DefaultBackupIntervalSeconds;
 
     public BackupEngine(AppConfig config, ConfigStore store, object sync, ConfigVersion version)
     {
@@ -24,10 +25,20 @@ public sealed class BackupEngine
         _version = version;
     }
 
-    public void Start()
+    public void Start(int intervalSeconds = AppSettings.DefaultBackupIntervalSeconds)
     {
-        _timer = new Timer(OnTick, null, TimeSpan.FromSeconds(5), TimeSpan.FromMinutes(1));
-        AppLogger.Write("备份服务已启动，检查间隔 1 分钟");
+        _intervalSeconds = Math.Max(AppSettings.MinBackupIntervalSeconds, intervalSeconds);
+        _timer = new Timer(OnTick, null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(_intervalSeconds));
+        AppLogger.Write("备份服务已启动，检查间隔 " + _intervalSeconds + " 秒");
+    }
+
+    public int IntervalSeconds => _intervalSeconds;
+
+    public void SetInterval(int intervalSeconds)
+    {
+        _intervalSeconds = Math.Max(AppSettings.MinBackupIntervalSeconds, intervalSeconds);
+        _timer?.Change(TimeSpan.FromSeconds(_intervalSeconds), TimeSpan.FromSeconds(_intervalSeconds));
+        AppLogger.Write("备份检查间隔已更新为 " + _intervalSeconds + " 秒");
     }
 
     public void Stop()

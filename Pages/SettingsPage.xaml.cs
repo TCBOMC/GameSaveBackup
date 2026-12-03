@@ -45,6 +45,7 @@ public sealed partial class SettingsPage : Page
             }
         }
         StartupToggle.IsOn = _settings.StartOnBoot;
+        IntervalNumberBox.Value = _settings.BackupIntervalSeconds;
         _loaded = true;
     }
 
@@ -74,5 +75,15 @@ public sealed partial class SettingsPage : Page
         _settings.StartOnBoot = StartupToggle.IsOn;
         _settings.ApplyStartup();
         _settings.Save();
+    }
+
+    private void IntervalNumberBox_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+    {
+        if (!_loaded) return;
+        int seconds = (int)Math.Round(sender.Value);
+        if (seconds < AppSettings.MinBackupIntervalSeconds) seconds = AppSettings.MinBackupIntervalSeconds;
+        _settings.BackupIntervalSeconds = seconds;
+        _settings.Save();
+        _ = App.Instance.SetBackupIntervalAsync(seconds);
     }
 }

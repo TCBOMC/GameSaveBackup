@@ -47,9 +47,9 @@ internal static class BackendHost
 
         tray = new BackendTrayIconService(() => config, id => ToggleTask(id, config, store, sync, version), OpenFrontend, exitBackend);
         bool trayReady = tray.Initialize();
-        ipc = new IpcServer(request => HandleRequestAsync(request, config, store, sync, version, exitBackend));
+        ipc = new IpcServer(request => HandleRequestAsync(request, config, store, sync, version, engine, exitBackend));
         ipc.Start();
-        engine.Start();
+        engine.Start(AppSettings.Load().BackupIntervalSeconds);
 
         try
         {
@@ -66,7 +66,7 @@ internal static class BackendHost
         }
     }
 
-    private static Task<IpcProtocol.Response> HandleRequestAsync(IpcProtocol.Request request, AppConfig config, ConfigStore store, object sync, ConfigVersion version, Action exitBackend)
+    private static Task<IpcProtocol.Response> HandleRequestAsync(IpcProtocol.Request request, AppConfig config, ConfigStore store, object sync, ConfigVersion version, BackupEngine engine, Action exitBackend)
     {
         try
         {
@@ -107,6 +107,11 @@ internal static class BackendHost
                             return Task.FromResult(new IpcProtocol.Response { Ok = false, Error = "任务不存在: " + request.Id });
                         return Task.FromResult(new IpcProtocol.Response { Ok = true, BackupTimes = BackupPaths.CollectBackupTimes(target) });
                     }
+                case IpcProtocol.GetInterval:
+                    return Task.FromResult(new IpcProtocol.Response { Ok = true, IntervalSeconds = engine.IntervalSeconds });
+                case IpcProtocol.SetInterval:
+                    engine.SetInterval(request.IntervalSeconds);
+                    return Task.FromResult(new IpcProtocol.Response { Ok = true });
                 case IpcProtocol.ExitBackend:
                     Task.Run(async () =>
                     {

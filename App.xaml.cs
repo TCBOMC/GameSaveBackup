@@ -283,6 +283,44 @@ public partial class App : Application
         }
     }
 
+    public async Task<int> GetBackupIntervalAsync()
+    {
+        try
+        {
+            IpcProtocol.Response response = await Task.Run(() => _client.Send(new IpcProtocol.Request { Type = IpcProtocol.GetInterval }));
+            if (!response.Ok)
+            {
+                AppLogger.Write("获取备份间隔失败: " + response.Error);
+                return AppSettings.DefaultBackupIntervalSeconds;
+            }
+            return response.IntervalSeconds >= AppSettings.MinBackupIntervalSeconds
+                ? response.IntervalSeconds
+                : AppSettings.DefaultBackupIntervalSeconds;
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Write("获取备份间隔异常: " + ex.Message);
+            return AppSettings.DefaultBackupIntervalSeconds;
+        }
+    }
+
+    public async Task SetBackupIntervalAsync(int seconds)
+    {
+        try
+        {
+            IpcProtocol.Response response = await Task.Run(() => _client.Send(new IpcProtocol.Request
+            {
+                Type = IpcProtocol.SetInterval,
+                IntervalSeconds = seconds
+            }));
+            if (!response.Ok) AppLogger.Write("设置备份间隔失败: " + response.Error);
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Write("设置备份间隔异常: " + ex.Message);
+        }
+    }
+
     public void OpenEditor(BackupTask task)
     {
         IntPtr homeHwnd = new IntPtr(unchecked((long)HomeWindow.AppWindow.Id.Value));

@@ -18,7 +18,7 @@
             <Grid>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="备份任务" FontSize="26" FontWeight="SemiBold" />
-                    <TextBlock Text="每分钟检查一次文件哈希，内容有变化时自动生成备份" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,6,0,0" />
+                    <TextBlock x:Name="IntervalHint" Text="检查一次文件哈希，内容有变化时自动生成备份" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,6,0,0" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="8">
                     <Button x:Name="CopySelectedButton" Content="复制最新副本" Click="CopySelected_Click" IsEnabled="False" />
