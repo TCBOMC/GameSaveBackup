@@ -51,6 +51,7 @@ public partial class MainWindow : Window
         MinWidth = 730;
         MinHeight = 540;
         Closed += MainWindow_Closed;
+        RootGrid.ActualThemeChanged += (_, _) => TitleBarHelper.ApplySystemThemeToCaptionButtons(this, RootGrid.ActualTheme);
         if (AppWindow.Presenter is OverlappedPresenter presenter)
         {
             _windowPresenter = presenter;
@@ -209,6 +210,8 @@ public partial class MainWindow : Window
             "Dark" => ElementTheme.Dark,
             _ => ElementTheme.Default
         };
+        // ActualTheme 未变化时不会触发 ActualThemeChanged，这里显式同步一次（如 Default 且系统已是深色）
+        TitleBarHelper.ApplySystemThemeToCaptionButtons(this, RootGrid.ActualTheme);
     }
 
     public void ApplyNavigationStyle(string style)

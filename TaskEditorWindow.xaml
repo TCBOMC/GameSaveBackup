@@ -5,16 +5,16 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="备份任务">
 
-    <Grid x:Name="RootGrid" RequestedTheme="Light" Background="Transparent" Padding="24">
+    <Grid x:Name="RootGrid" Background="Transparent">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TextBlock x:Name="TitleText" Text="{Binding [新建备份任务], Source={StaticResource Loc}}" FontSize="22" FontWeight="SemiBold" />
+        <TitleBar x:Name="AppTitleBar" Title="备份任务" />
 
-        <Grid Grid.Row="1" Margin="0,16,0,0" RowSpacing="8">
+        <Grid Grid.Row="1" Margin="24,0,24,0" RowSpacing="8">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -34,7 +34,7 @@
 
             <TextBlock Grid.Row="2" Text="{Binding [图标图片], Source={StaticResource Loc}}" FontWeight="SemiBold" Margin="0,8,0,0" />
             <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="12">
-                <Border Width="56" Height="56" CornerRadius="8">
+                <Border Width="56" Height="56" CornerRadius="8" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                     <Border.Background>
                         <ImageBrush x:Name="IconPreviewBrush" Stretch="UniformToFill" />
                     </Border.Background>
@@ -75,7 +75,7 @@
             <Button Grid.Row="10" x:Name="AddFileButton" Content="{Binding [添加文件...], Source={StaticResource Loc}}" HorizontalAlignment="Left" Click="AddFiles_Click" />
         </Grid>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="24,16,24,24">
             <Button x:Name="DeleteButton" Content="{Binding [删除任务], Source={StaticResource Loc}}" Click="Delete_Click" Visibility="Collapsed" Background="#C42B1C" Foreground="White" BorderBrush="#C42B1C" />
             <Button Content="{Binding [取消], Source={StaticResource Loc}}" Click="Cancel_Click" />
             <Button x:Name="SaveButton" Content="{Binding [保存], Source={StaticResource Loc}}" Click="Save_Click" Style="{StaticResource AccentButtonStyle}" />

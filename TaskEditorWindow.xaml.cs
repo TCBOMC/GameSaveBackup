@@ -30,12 +30,16 @@ public sealed partial class TaskEditorWindow : Window
     {
         InitializeComponent();
         SetBackdrop();
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
+        ApplyTheme();
+        RootGrid.ActualThemeChanged += (_, _) => TitleBarHelper.ApplySystemThemeToCaptionButtons(this, RootGrid.ActualTheme);
         _editing = task != null;
         _task = task;
 
         string title = LocalizationService.Instance.Get(_editing ? "编辑备份任务" : "新建备份任务");
         Title = title;
-        TitleText.Text = title;
+        AppTitleBar.Title = title;
         DeleteButton.Visibility = _editing ? Visibility.Visible : Visibility.Collapsed;
         FileList.ItemsSource = _files;
 
@@ -70,6 +74,18 @@ public sealed partial class TaskEditorWindow : Window
         _centered = true;
         // 延后一轮消息循环，确保 Width/Height 已应用、AppWindow.Size 是换算后的真实尺寸
         DispatcherQueue.GetForCurrentThread().TryEnqueue(CenterWindow);
+    }
+
+    private void ApplyTheme()
+    {
+        string theme = AppSettings.Load().Theme;
+        RootGrid.RequestedTheme = theme switch
+        {
+            "Light" => ElementTheme.Light,
+            "Dark" => ElementTheme.Dark,
+            _ => ElementTheme.Default
+        };
+        TitleBarHelper.ApplySystemThemeToCaptionButtons(this, RootGrid.ActualTheme);
     }
 
     private void SetBackdrop()
