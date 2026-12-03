@@ -101,4 +101,15 @@
     <message><source>最多保留副本数需在 1 到 10000 之间。</source><translation>최대 백업 수는 1에서 10000 사이여야 합니다.</translation></message>
     <message><source>确定删除这个备份任务吗？已生成的备份文件不会被删除。</source><translation>이 백업 작업을 삭제하시겠습니까? 기존 백업 파일은 삭제되지 않습니다.</translation></message>
 </context>
+<context>
+    <name>About</name>
+    <message><source>项目仓库</source><translation>저장소</translation></message>
+    <message><source>开源许可</source><translation>라이선스</translation></message>
+    <message><source>问题反馈</source><translation>문제 보고</translation></message>
+    <message><source>依赖与参考</source><translation>종속성 및 참조</translation></message>
+    <message><source>保留所有权利</source><translation>모든 권리 보유.</translation></message>
+    <message><source>实验性</source><translation>실험적</translation></message>
+    <message><source>查看许可证</source><translation>라이선스 보기</translation></message>
+    <message><source>免责声明</source><translation>본 소프트웨어는 "있는 그대로" 제공되며, 상품성 및 특정 목적 적합성에 대한 묵시적 보증을 포함하여 어떠한 보증도 제공하지 않습니다.</translation></message>
+</context>
 </TS>

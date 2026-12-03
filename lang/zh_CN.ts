@@ -117,4 +117,15 @@
     <message><source>最多保留副本数需在 1 到 10000 之间。</source><translation>最多保留副本数需在 1 到 10000 之间。</translation></message>
     <message><source>确定删除这个备份任务吗？已生成的备份文件不会被删除。</source><translation>确定删除这个备份任务吗？已生成的备份文件不会被删除。</translation></message>
 </context>
+<context>
+    <name>About</name>
+    <message><source>项目仓库</source><translation>项目仓库</translation></message>
+    <message><source>开源许可</source><translation>开源许可</translation></message>
+    <message><source>问题反馈</source><translation>问题反馈</translation></message>
+    <message><source>依赖与参考</source><translation>依赖与参考</translation></message>
+    <message><source>保留所有权利</source><translation>保留所有权利。</translation></message>
+    <message><source>实验性</source><translation>实验性</translation></message>
+    <message><source>查看许可证</source><translation>查看许可证</translation></message>
+    <message><source>免责声明</source><translation>本软件按“原样”提供，不作任何明示或暗示的保证，包括但不限于对适销性和特定用途适用性的暗示保证。</translation></message>
+</context>
 </TS>

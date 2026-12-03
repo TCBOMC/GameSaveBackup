@@ -3,6 +3,8 @@ using System.Linq;
 using GameSaveBackup.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.System;
 
 namespace GameSaveBackup.Pages;
 
@@ -12,6 +14,10 @@ public sealed partial class SettingsPage : Page
     private bool _loaded;
 
     public LocalizationService Loc => LocalizationService.Instance;
+
+    public string Copyright => "© 2026 TRSEIMC. " + Loc.Get("保留所有权利");
+
+    public string WinAppSdkLabel => "Windows App SDK 2.6.6 (" + Loc.Get("实验性") + ")";
 
     public string Version
     {
@@ -136,5 +142,17 @@ public sealed partial class SettingsPage : Page
         _settings.BackupIntervalSeconds = seconds;
         _settings.Save();
         _ = App.Instance.SetBackupIntervalAsync(seconds);
+    }
+
+    private void CloneRepoCard_Click(object sender, RoutedEventArgs e)
+    {
+        DataPackage package = new DataPackage();
+        package.SetText("git clone https://github.com/TCBOMC/GameSaveBackup");
+        Clipboard.SetContent(package);
+    }
+
+    private async void IssueCard_Click(object sender, RoutedEventArgs e)
+    {
+        await Launcher.LaunchUriAsync(new Uri("https://github.com/TCBOMC/GameSaveBackup/issues/new"));
     }
 }

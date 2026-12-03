@@ -83,11 +83,38 @@
                     </toolkit:SettingsCard>
 
                     <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="{x:Bind Loc.Get('关于')}" />
-                    <toolkit:SettingsExpander Margin="0,0,0,36" Header="{x:Bind Loc.Get('游戏存档自动备份')}" Description="{x:Bind Loc.Get('游戏存档自动备份')}">
+                    <toolkit:SettingsExpander Margin="0,0,0,36" Header="{x:Bind Loc.Get('游戏存档自动备份')}" Description="{x:Bind Copyright}">
                         <toolkit:SettingsExpander.HeaderIcon>
                             <FontIcon Glyph="&#xE7B8;" />
                         </toolkit:SettingsExpander.HeaderIcon>
                         <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" IsTextSelectionEnabled="True" Text="{x:Bind Version}" />
+                        <toolkit:SettingsExpander.Items>
+                            <toolkit:SettingsCard Header="{x:Bind Loc.Get('项目仓库')}" Click="CloneRepoCard_Click" IsClickEnabled="True">
+                                <TextBlock FontFamily="Consolas" Foreground="{ThemeResource TextFillColorSecondaryBrush}" IsTextSelectionEnabled="True" Text="git clone https://github.com/TCBOMC/GameSaveBackup" />
+                                <toolkit:SettingsCard.ActionIcon>
+                                    <FontIcon Glyph="&#xE8C8;" />
+                                </toolkit:SettingsCard.ActionIcon>
+                            </toolkit:SettingsCard>
+                            <toolkit:SettingsCard Header="{x:Bind Loc.Get('问题反馈')}" Click="IssueCard_Click" IsClickEnabled="True">
+                                <toolkit:SettingsCard.ActionIcon>
+                                    <FontIcon Glyph="&#xE8A7;" />
+                                </toolkit:SettingsCard.ActionIcon>
+                            </toolkit:SettingsCard>
+                            <toolkit:SettingsCard HorizontalContentAlignment="Left" ContentAlignment="Vertical" Header="{x:Bind Loc.Get('依赖与参考')}">
+                                <StackPanel Margin="-12,0,0,0" Orientation="Vertical">
+                                    <HyperlinkButton Content="{x:Bind WinAppSdkLabel}" NavigateUri="https://aka.ms/windowsappsdk" />
+                                    <HyperlinkButton Content="WinUI 3" NavigateUri="https://aka.ms/winui" />
+                                    <HyperlinkButton Content="Windows Community Toolkit" NavigateUri="https://aka.ms/toolkit/windows" />
+                                </StackPanel>
+                            </toolkit:SettingsCard>
+                            <toolkit:SettingsCard HorizontalContentAlignment="Left" ContentAlignment="Vertical" Header="{x:Bind Loc.Get('开源许可')}">
+                                <StackPanel Margin="-12,0,0,0" Orientation="Vertical">
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" IsTextSelectionEnabled="True" Text="MIT License © 2026 TRSEIMC" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" IsTextSelectionEnabled="True" TextWrapping="Wrap" Text="{x:Bind Loc.Get('免责声明')}" />
+                                    <HyperlinkButton Content="{x:Bind Loc.Get('查看许可证')}" NavigateUri="https://github.com/TCBOMC/GameSaveBackup/blob/main/LICENSE" />
+                                </StackPanel>
+                            </toolkit:SettingsCard>
+                        </toolkit:SettingsExpander.Items>
                     </toolkit:SettingsExpander>
                 </StackPanel>
             </Border>

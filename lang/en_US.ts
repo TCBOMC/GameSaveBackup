@@ -117,4 +117,15 @@
     <message><source>最多保留副本数需在 1 到 10000 之间。</source><translation>Maximum backups must be between 1 and 10000.</translation></message>
     <message><source>确定删除这个备份任务吗？已生成的备份文件不会被删除。</source><translation>Delete this backup task? Existing backup files will not be removed.</translation></message>
 </context>
+<context>
+    <name>About</name>
+    <message><source>项目仓库</source><translation>Repository</translation></message>
+    <message><source>开源许可</source><translation>License</translation></message>
+    <message><source>问题反馈</source><translation>Report an issue</translation></message>
+    <message><source>依赖与参考</source><translation>Dependencies &amp; references</translation></message>
+    <message><source>保留所有权利</source><translation>All rights reserved.</translation></message>
+    <message><source>实验性</source><translation>experimental</translation></message>
+    <message><source>查看许可证</source><translation>View license</translation></message>
+    <message><source>免责声明</source><translation>THIS SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.</translation></message>
+</context>
 </TS>

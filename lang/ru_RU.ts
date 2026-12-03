@@ -101,4 +101,15 @@
     <message><source>最多保留副本数需在 1 到 10000 之间。</source><translation>Максимум копий должен быть от 1 до 10000.</translation></message>
     <message><source>确定删除这个备份任务吗？已生成的备份文件不会被删除。</source><translation>Удалить эту задачу? Существующие файлы копий не будут удалены.</translation></message>
 </context>
+<context>
+    <name>About</name>
+    <message><source>项目仓库</source><translation>Репозиторий</translation></message>
+    <message><source>开源许可</source><translation>Лицензия</translation></message>
+    <message><source>问题反馈</source><translation>Сообщить о проблеме</translation></message>
+    <message><source>依赖与参考</source><translation>Зависимости и ссылки</translation></message>
+    <message><source>保留所有权利</source><translation>Все права защищены.</translation></message>
+    <message><source>实验性</source><translation>экспериментальная</translation></message>
+    <message><source>查看许可证</source><translation>Просмотр лицензии</translation></message>
+    <message><source>免责声明</source><translation>ЭТО ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ ПРЕДОСТАВЛЯЕТСЯ "КАК ЕСТЬ" БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ, ЯВНЫХ ИЛИ ПОДРАЗУМЕВАЕМЫХ, ВКЛЮЧАЯ ПОДРАЗУМЕВАЕМЫЕ ГАРАНТИИ ТОВАРНОГО ВИДА И ПРИГОДНОСТИ ДЛЯ КОНКРЕТНОЙ ЦЕЛИ.</translation></message>
+</context>
 </TS>

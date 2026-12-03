@@ -101,4 +101,15 @@
     <message><source>最多保留副本数需在 1 到 10000 之间。</source><translation>El número máximo de copias debe estar entre 1 y 10000.</translation></message>
     <message><source>确定删除这个备份任务吗？已生成的备份文件不会被删除。</source><translation>¿Eliminar esta tarea de copia? Los archivos de copia existentes no se eliminarán.</translation></message>
 </context>
+<context>
+    <name>About</name>
+    <message><source>项目仓库</source><translation>Repositorio</translation></message>
+    <message><source>开源许可</source><translation>Licencia</translation></message>
+    <message><source>问题反馈</source><translation>Informar de un problema</translation></message>
+    <message><source>依赖与参考</source><translation>Dependencias y referencias</translation></message>
+    <message><source>保留所有权利</source><translation>Todos los derechos reservados.</translation></message>
+    <message><source>实验性</source><translation>experimental</translation></message>
+    <message><source>查看许可证</source><translation>Ver licencia</translation></message>
+    <message><source>免责声明</source><translation>ESTE SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO, EXPLÍCITA O IMPLÍCITA, INCLUIDAS LAS GARANTÍAS IMPLÍCITAS DE COMERCIABILIDAD Y ADECUACIÓN A UN PROPÓSITO DETERMINADO.</translation></message>
+</context>
 </TS>
