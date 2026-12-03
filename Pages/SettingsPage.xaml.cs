@@ -11,6 +11,8 @@ public sealed partial class SettingsPage : Page
     private AppSettings _settings;
     private bool _loaded;
 
+    public LocalizationService Loc => LocalizationService.Instance;
+
     public string Version
     {
         get
@@ -31,6 +33,7 @@ public sealed partial class SettingsPage : Page
     {
         // 每次进入设置页都重新扫描 lang 目录，用户自行放入的本地化文件会立即出现
         LocalizationService.Instance.ReloadLanguages();
+        Bindings.Update();
         for (int i = 0; i < ThemeCombo.Items.Count; i++)
         {
             if ((ThemeCombo.Items[i] as ComboBoxItem)?.Tag?.ToString() == _settings.Theme)
@@ -88,7 +91,33 @@ public sealed partial class SettingsPage : Page
         _settings.Language = option.Code;
         _settings.Save();
         LocalizationService.Instance.SetLanguage(option.Code);
+        Bindings.Update();
+        RefreshComboBoxDisplays();
         App.Instance.HomeWindow.RefreshLocalization();
+    }
+
+    // ComboBox 收起时显示的选中项文本会缓存，语言切换后需重置选中项才能重新取到新文本
+    private void RefreshComboBoxDisplays()
+    {
+        _loaded = false;
+        try
+        {
+            RefreshComboBoxDisplay(ThemeCombo);
+            RefreshComboBoxDisplay(NavigationCombo);
+            RefreshComboBoxDisplay(LanguageCombo);
+        }
+        finally
+        {
+            _loaded = true;
+        }
+    }
+
+    private static void RefreshComboBoxDisplay(ComboBox comboBox)
+    {
+        int index = comboBox.SelectedIndex;
+        if (index < 0) return;
+        comboBox.SelectedIndex = -1;
+        if (index < comboBox.Items.Count) comboBox.SelectedIndex = index;
     }
 
     private void StartupToggle_Toggled(object sender, RoutedEventArgs e)
