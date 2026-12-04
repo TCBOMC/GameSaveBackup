@@ -113,6 +113,10 @@
     <message><source>一键复制</source><translation>一括コピー</translation></message>
     <message><source>打开备份文件夹</source><translation>バックアップ フォルダーを開く</translation></message>
     <message><source>备份文件夹不存在或无法访问</source><translation>バックアップ フォルダーが存在しない、またはアクセスできません</translation></message>
+    <message><source>删除该副本</source><translation>このコピーを削除</translation></message>
+    <message><source>删除副本</source><translation>コピーを削除</translation></message>
+    <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>{0} の {1} を削除しますか？この操作は取り消せません</translation></message>
+    <message><source>删除副本失败</source><translation>コピーの削除に失敗しました</translation></message>
 </context>
 <context>
     <name>About</name>

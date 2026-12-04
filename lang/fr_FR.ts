@@ -113,6 +113,10 @@
     <message><source>一键复制</source><translation>Tout copier</translation></message>
     <message><source>打开备份文件夹</source><translation>Ouvrir le dossier de sauvegarde</translation></message>
     <message><source>备份文件夹不存在或无法访问</source><translation>Le dossier de sauvegarde n'existe pas ou est inaccessible</translation></message>
+    <message><source>删除该副本</source><translation>Supprimer cette copie</translation></message>
+    <message><source>删除副本</source><translation>Supprimer la copie</translation></message>
+    <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>Supprimer la copie {1} de {0} ? Cette action est irréversible</translation></message>
+    <message><source>删除副本失败</source><translation>Échec de la suppression de la copie</translation></message>
 </context>
 <context>
     <name>About</name>

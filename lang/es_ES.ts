@@ -113,6 +113,10 @@
     <message><source>一键复制</source><translation>Copiar todo</translation></message>
     <message><source>打开备份文件夹</source><translation>Abrir carpeta de respaldo</translation></message>
     <message><source>备份文件夹不存在或无法访问</source><translation>La carpeta de respaldo no existe o no es accesible</translation></message>
+    <message><source>删除该副本</source><translation>Eliminar esta copia</translation></message>
+    <message><source>删除副本</source><translation>Eliminar copia</translation></message>
+    <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>¿Eliminar la copia {1} de {0}? Esta acción no se puede deshacer</translation></message>
+    <message><source>删除副本失败</source><translation>No se pudo eliminar la copia</translation></message>
 </context>
 <context>
     <name>About</name>

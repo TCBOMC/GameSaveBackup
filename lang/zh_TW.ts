@@ -113,6 +113,10 @@
     <message><source>一键复制</source><translation>一鍵複製</translation></message>
     <message><source>打开备份文件夹</source><translation>開啟備份資料夾</translation></message>
     <message><source>备份文件夹不存在或无法访问</source><translation>備份資料夾不存在或無法存取</translation></message>
+    <message><source>删除该副本</source><translation>刪除此副本</translation></message>
+    <message><source>删除副本</source><translation>刪除副本</translation></message>
+    <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>確定刪除 {0} 的 {1} 副本嗎？此操作不可復原</translation></message>
+    <message><source>删除副本失败</source><translation>刪除副本失敗</translation></message>
 </context>
 <context>
     <name>About</name>

@@ -108,6 +108,13 @@ internal static class BackendHost
                             return Task.FromResult(new IpcProtocol.Response { Ok = false, Error = "任务不存在: " + request.Id });
                         return Task.FromResult(new IpcProtocol.Response { Ok = true, BackupTimes = BackupPaths.CollectBackupTimes(target) });
                     }
+                case IpcProtocol.DeleteBackupCopy:
+                    {
+                        bool deleted = DeleteBackupCopy(request.Id, request.SourceFileName, request.BackupFileName, config, sync);
+                        return Task.FromResult(deleted
+                            ? new IpcProtocol.Response { Ok = true }
+                            : new IpcProtocol.Response { Ok = false, Error = "删除副本失败: " + request.BackupFileName });
+                    }
                 case IpcProtocol.GetInterval:
                     return Task.FromResult(new IpcProtocol.Response { Ok = true, IntervalSeconds = engine.IntervalSeconds });
                 case IpcProtocol.SetInterval:
@@ -128,6 +135,34 @@ internal static class BackendHost
         {
             AppLogger.Write("处理后端请求失败: " + ex.Message);
             return Task.FromResult(new IpcProtocol.Response { Ok = false, Error = ex.Message });
+        }
+    }
+
+    private static bool DeleteBackupCopy(string taskId, string sourceFileName, string backupFileName, AppConfig config, object sync)
+    {
+        if (string.IsNullOrWhiteSpace(taskId) || string.IsNullOrWhiteSpace(sourceFileName) || string.IsNullOrWhiteSpace(backupFileName)) return false;
+        lock (sync)
+        {
+            BackupTask task = config.Tasks.FirstOrDefault(item => item.Id == taskId);
+            if (task == null) return false;
+            // 源文件名必须属于该任务，防止删除任务外的文件。
+            if (!task.Files.Any(f => string.Equals(Path.GetFileName(f.Path), sourceFileName, StringComparison.OrdinalIgnoreCase))) return false;
+            // 备份文件名必须是合法备份名且不含路径分隔符，防止目录穿越。
+            if (backupFileName != Path.GetFileName(backupFileName) || !BackupPaths.IsBackupFile(backupFileName, sourceFileName)) return false;
+            string directory = BackupPaths.GetBackupDirectory(task.BackupFolderPath, sourceFileName);
+            string path = Path.Combine(directory, backupFileName);
+            if (!File.Exists(path)) return false;
+            try
+            {
+                File.Delete(path);
+                AppLogger.Write("已删除副本: " + path);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.Write("删除副本失败: " + path + ": " + ex.Message);
+                return false;
+            }
         }
     }
 

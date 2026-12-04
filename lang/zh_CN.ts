@@ -48,6 +48,10 @@
     <message><source>一键复制</source><translation>一键复制</translation></message>
     <message><source>打开备份文件夹</source><translation>打开备份文件夹</translation></message>
     <message><source>备份文件夹不存在或无法访问</source><translation>备份文件夹不存在或无法访问</translation></message>
+    <message><source>删除该副本</source><translation>删除该副本</translation></message>
+    <message><source>删除副本</source><translation>删除副本</translation></message>
+    <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</translation></message>
+    <message><source>删除副本失败</source><translation>删除副本失败</translation></message>
 </context>
 <context>
     <name>SettingsPage</name>

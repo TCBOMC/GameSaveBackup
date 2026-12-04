@@ -113,6 +113,10 @@
     <message><source>一键复制</source><translation>모두 복사</translation></message>
     <message><source>打开备份文件夹</source><translation>백업 폴더 열기</translation></message>
     <message><source>备份文件夹不存在或无法访问</source><translation>백업 폴더가 없거나 액세스할 수 없습니다</translation></message>
+    <message><source>删除该副本</source><translation>이 사본 삭제</translation></message>
+    <message><source>删除副本</source><translation>사본 삭제</translation></message>
+    <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>{0}의 {1}을(를) 삭제하시겠습니까? 이 작업은 취소할 수 없습니다</translation></message>
+    <message><source>删除副本失败</source><translation>사본 삭제 실패</translation></message>
 </context>
 <context>
     <name>About</name>

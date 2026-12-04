@@ -12,6 +12,7 @@ public static class IpcProtocol
     internal const string SetTasks = "set_tasks";
     internal const string ToggleTask = "toggle_task";
     internal const string GetTaskBackupTimes = "get_task_backup_times";
+    internal const string DeleteBackupCopy = "delete_backup_copy";
     internal const string GetInterval = "get_interval";
     internal const string SetInterval = "set_interval";
     internal const string ExitBackend = "exit_backend";
@@ -26,6 +27,8 @@ public static class IpcProtocol
     {
         public string Type { get; set; }
         public string Id { get; set; }
+        public string SourceFileName { get; set; }
+        public string BackupFileName { get; set; }
         public List<BackupTask> Tasks { get; set; }
         public int IntervalSeconds { get; set; }
     }

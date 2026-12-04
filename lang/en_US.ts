@@ -48,6 +48,10 @@
     <message><source>一键复制</source><translation>Copy all</translation></message>
     <message><source>打开备份文件夹</source><translation>Open backup folder</translation></message>
     <message><source>备份文件夹不存在或无法访问</source><translation>Backup folder does not exist or is inaccessible</translation></message>
+    <message><source>删除该副本</source><translation>Delete this copy</translation></message>
+    <message><source>删除副本</source><translation>Delete copy</translation></message>
+    <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>Delete the {1} copy of {0}? This cannot be undone</translation></message>
+    <message><source>删除副本失败</source><translation>Failed to delete copy</translation></message>
 </context>
 <context>
     <name>SettingsPage</name>

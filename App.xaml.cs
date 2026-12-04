@@ -294,6 +294,29 @@ public partial class App : Application
         }
     }
 
+    /// <summary>请求后端删除指定任务的指定存档的指定副本，返回是否成功及错误信息。</summary>
+    public async Task<(bool ok, string error)> DeleteBackupCopyAsync(string taskId, string sourceFileName, string backupFileName)
+    {
+        try
+        {
+            IpcProtocol.Response response = await Task.Run(() => _client.Send(new IpcProtocol.Request
+            {
+                Type = IpcProtocol.DeleteBackupCopy,
+                Id = taskId,
+                SourceFileName = sourceFileName,
+                BackupFileName = backupFileName
+            }));
+            if (response.Ok) return (true, null);
+            AppLogger.Write("删除副本失败: " + response.Error);
+            return (false, response.Error);
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Write("删除副本异常: " + ex.Message);
+            return (false, ex.Message);
+        }
+    }
+
     public async Task<int> GetBackupIntervalAsync()
     {
         try

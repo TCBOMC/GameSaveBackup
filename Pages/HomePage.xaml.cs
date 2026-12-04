@@ -486,6 +486,40 @@ public sealed partial class HomePage : Page
         await dialog.ShowAsync();
     }
 
+    private async void DeleteChoice_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not RestoreFileRow row || row.SelectedCopy == null || _detailTask == null) return;
+        LocalizationService loc = LocalizationService.Instance;
+        ContentDialog confirm = new ContentDialog
+        {
+            Title = loc.Get("删除副本"),
+            Content = string.Format(loc.Get("确定删除 {0} 的 {1} 副本吗？此操作不可撤销"), row.FileName, row.SelectedCopy.DisplayText),
+            PrimaryButtonText = loc.Get("删除"),
+            CloseButtonText = loc.Get("取消"),
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = XamlRoot
+        };
+        if (await confirm.ShowAsync() != ContentDialogResult.Primary) return;
+
+        (bool ok, string error) = await App.Instance.DeleteBackupCopyAsync(_detailTask.Id, row.FileName, row.SelectedCopy.BackupFileName);
+        if (ok)
+        {
+            await ShowDetailAsync(_detailTask, false); // 刷新副本列表、数量与时间轴
+            return;
+        }
+        string failMessage = loc.Get("删除副本失败");
+        if (!string.IsNullOrWhiteSpace(error)) failMessage += "\n" + error;
+        ContentDialog fail = new ContentDialog
+        {
+            Title = loc.Get("删除副本"),
+            Content = failMessage,
+            CloseButtonText = loc.Get("确定"),
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = XamlRoot
+        };
+        await fail.ShowAsync();
+    }
+
     private async void CopyAllChoices_Click(object sender, RoutedEventArgs e)
     {
         if (RestoreRows.ItemsSource is not List<RestoreFileRow> rows || rows.Count == 0) return;

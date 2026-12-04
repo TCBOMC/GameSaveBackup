@@ -113,6 +113,10 @@
     <message><source>一键复制</source><translation>Alle kopieren</translation></message>
     <message><source>打开备份文件夹</source><translation>Backup-Ordner öffnen</translation></message>
     <message><source>备份文件夹不存在或无法访问</source><translation>Backup-Ordner ist nicht vorhanden oder nicht zugänglich</translation></message>
+    <message><source>删除该副本</source><translation>Diese Kopie löschen</translation></message>
+    <message><source>删除副本</source><translation>Kopie löschen</translation></message>
+    <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>Die {1}-Kopie von {0} löschen? Dies kann nicht rückgängig gemacht werden</translation></message>
+    <message><source>删除副本失败</source><translation>Kopie konnte nicht gelöscht werden</translation></message>
 </context>
 <context>
     <name>About</name>

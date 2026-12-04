@@ -156,12 +156,17 @@
                                             <TextBlock Text="{Binding SizeText}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </StackPanel>
                                         <ComboBox Grid.Column="2" ItemsSource="{Binding Copies}" SelectedItem="{Binding SelectedCopy, Mode=TwoWay}" DisplayMemberPath="DisplayText" MinWidth="220" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                        <Button Grid.Column="3" Click="CopyChoice_Click" VerticalAlignment="Center">
-                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <FontIcon Glyph="&#xE8C8;" FontSize="14" />
-                                                <TextBlock Text="{Binding [复制], Source={StaticResource Loc}}" />
-                                            </StackPanel>
-                                        </Button>
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <Button Click="CopyChoice_Click" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                                                    <TextBlock Text="{Binding [复制], Source={StaticResource Loc}}" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Click="DeleteChoice_Click" VerticalAlignment="Center" ToolTipService.ToolTip="{Binding [删除该副本], Source={StaticResource Loc}}" Background="{ThemeResource SystemFillColorCriticalBrush}" Foreground="{ThemeResource TextFillColorInverseBrush}">
+                                                <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                                            </Button>
+                                        </StackPanel>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
