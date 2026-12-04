@@ -181,4 +181,7 @@ internal static class NativeMethods
 
     [DllImport("user32.dll")]
     internal static extern void PostQuitMessage(int nExitCode);
+
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    internal static extern int DwmSetWindowAttribute(IntPtr hwnd, uint attribute, ref int value, int size);
 }
