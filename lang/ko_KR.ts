@@ -100,6 +100,19 @@
     <message><source>请选择有效的备份文件夹。</source><translation>유효한 백업 폴더를 선택하세요.</translation></message>
     <message><source>最多保留副本数需在 1 到 10000 之间。</source><translation>최대 백업 수는 1에서 10000 사이여야 합니다.</translation></message>
     <message><source>确定删除这个备份任务吗？已生成的备份文件不会被删除。</source><translation>이 백업 작업을 삭제하시겠습니까? 기존 백업 파일은 삭제되지 않습니다.</translation></message>
+    <message><source>存档副本</source><translation>아카이브 사본</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制将其复制到剪贴板</source><translation>각 파일에 대해 복원할 사본을 선택한 다음 복사를 클릭하여 클립보드에 복사하세요</translation></message>
+    <message><source>该任务暂无可恢复的副本</source><translation>이 작업에는 복원할 수 있는 사본이 없습니다</translation></message>
+    <message><source>（最新）</source><translation>(최신)</translation></message>
+    <message><source>复制</source><translation>복사</translation></message>
+    <message><source>已复制 {0} 的 {1} 副本到剪贴板</source><translation>{0}의 {1}을(를) 클립보드에 복사했습니다</translation></message>
+    <message><source>复制副本</source><translation>사본 복사</translation></message>
+    <message><source>一键复制选中副本</source><translation>선택한 사본 모두 복사</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制或一键复制将其复制到剪贴板</source><translation>각 파일에 대해 복원할 사본을 선택한 다음 복사 또는 모두 복사를 클릭하여 클립보드에 복사하세요</translation></message>
+    <message><source>已复制 {0} 个文件的选中副本到剪贴板</source><translation>{0}개 파일의 선택한 사본을 클립보드에 복사했습니다</translation></message>
+    <message><source>一键复制</source><translation>모두 복사</translation></message>
+    <message><source>打开备份文件夹</source><translation>백업 폴더 열기</translation></message>
+    <message><source>备份文件夹不存在或无法访问</source><translation>백업 폴더가 없거나 액세스할 수 없습니다</translation></message>
 </context>
 <context>
     <name>About</name>

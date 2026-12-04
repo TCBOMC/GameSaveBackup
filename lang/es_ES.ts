@@ -100,6 +100,19 @@
     <message><source>请选择有效的备份文件夹。</source><translation>Elige una carpeta de copias válida.</translation></message>
     <message><source>最多保留副本数需在 1 到 10000 之间。</source><translation>El número máximo de copias debe estar entre 1 y 10000.</translation></message>
     <message><source>确定删除这个备份任务吗？已生成的备份文件不会被删除。</source><translation>¿Eliminar esta tarea de copia? Los archivos de copia existentes no se eliminarán.</translation></message>
+    <message><source>存档副本</source><translation>Copias de archivo</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制将其复制到剪贴板</source><translation>Seleccione una copia para restaurar para cada archivo y haga clic en Copiar para enviarla al portapapeles</translation></message>
+    <message><source>该任务暂无可恢复的副本</source><translation>Esta tarea no tiene copias disponibles para restaurar</translation></message>
+    <message><source>（最新）</source><translation>(la más reciente)</translation></message>
+    <message><source>复制</source><translation>Copiar</translation></message>
+    <message><source>已复制 {0} 的 {1} 副本到剪贴板</source><translation>Se copió la copia {1} de {0} al portapapeles</translation></message>
+    <message><source>复制副本</source><translation>Copiar respaldo</translation></message>
+    <message><source>一键复制选中副本</source><translation>Copiar todas las copias seleccionadas</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制或一键复制将其复制到剪贴板</source><translation>Seleccione una copia para restaurar para cada archivo y haga clic en Copiar o Copiar todo para enviarlas al portapapeles</translation></message>
+    <message><source>已复制 {0} 个文件的选中副本到剪贴板</source><translation>Se copiaron las copias seleccionadas de {0} archivos al portapapeles</translation></message>
+    <message><source>一键复制</source><translation>Copiar todo</translation></message>
+    <message><source>打开备份文件夹</source><translation>Abrir carpeta de respaldo</translation></message>
+    <message><source>备份文件夹不存在或无法访问</source><translation>La carpeta de respaldo no existe o no es accesible</translation></message>
 </context>
 <context>
     <name>About</name>

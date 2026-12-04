@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -13,6 +14,8 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.Foundation;
+using Windows.Storage;
+using Windows.System;
 using Windows.UI;
 using ChartSamples = Microsoft.UI.Xaml.Controls.Charts.Samples;
 
@@ -87,6 +90,51 @@ public sealed partial class HomePage : Page
                 return value.ToString("MM-dd HH:mm");
             }
         }
+    }
+
+    private sealed class RestoreCopyChoice
+    {
+        public string DisplayText { get; set; }
+        public string BackupFileName { get; set; }
+    }
+
+    private sealed class RestoreFileRow : INotifyPropertyChanged
+    {
+        private RestoreCopyChoice _selectedCopy;
+        public string FileName { get; set; }
+        public string SourcePath { get; set; }
+        public string BackupFolderPath { get; set; }
+        public List<RestoreCopyChoice> Copies { get; set; } = new List<RestoreCopyChoice>();
+        public RestoreCopyChoice SelectedCopy
+        {
+            get => _selectedCopy;
+            set
+            {
+                if (_selectedCopy == value) return;
+                _selectedCopy = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedCopy)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SizeText)));
+            }
+        }
+        public string SizeText
+        {
+            get
+            {
+                string text = Copies.Count + " " + LocalizationService.Instance.Get("个副本");
+                if (SelectedCopy == null || string.IsNullOrWhiteSpace(BackupFolderPath)) return text;
+                string path = Path.Combine(BackupPaths.GetBackupDirectory(BackupFolderPath, SourcePath), SelectedCopy.BackupFileName);
+                try
+                {
+                    long length = new FileInfo(path).Length;
+                    return FormatSize(length) + " · " + text;
+                }
+                catch
+                {
+                    return text;
+                }
+            }
+        }
+        public event PropertyChangedEventHandler PropertyChanged;
     }
 
     public event Action<BackupTask> TaskCardClicked;
@@ -354,6 +402,7 @@ public sealed partial class HomePage : Page
                         DetailContent.Opacity = 1;
                         DetailCard.Visibility = Visibility.Visible;
                         DetailView.UpdateLayout();
+                        BuildRestoreRows(task, copies);
                         BuildFileChart(task, copies);
                         BuildFileTimeline(task, copies);
                     });
@@ -366,12 +415,128 @@ public sealed partial class HomePage : Page
             DetailContent.Opacity = 1;
             DetailCard.Visibility = Visibility.Visible;
             DetailView.UpdateLayout();
+            BuildRestoreRows(task, copies);
             BuildFileChart(task, copies);
             BuildFileTimeline(task, copies);
         }
         catch (Exception ex)
         {
             AppLogger.Write("详情页渲染失败: " + ex);
+        }
+    }
+
+    /// <summary>详情卡片里的副本选择区：每个存档文件一行，下拉框列出该文件所有副本（最新在前）。</summary>
+    private void BuildRestoreRows(BackupTask task, List<BackupTimeEntry> copies)
+    {
+        RestoreRows.ItemsSource = null;
+        List<RestoreFileRow> rows = new List<RestoreFileRow>();
+        foreach (SourceFileEntry file in task.Files)
+        {
+            string fileName = Path.GetFileName(file.Path);
+            List<BackupTimeEntry> fileCopies = copies
+                .Where(c => c.SourceFileName == fileName)
+                .OrderByDescending(c => c.Time)
+                .ToList();
+            if (fileCopies.Count == 0) continue;
+
+            List<RestoreCopyChoice> choices = new List<RestoreCopyChoice>();
+            for (int i = 0; i < fileCopies.Count; i++)
+            {
+                BackupTimeEntry entry = fileCopies[i];
+                string label = entry.Time.ToString("yyyy-MM-dd HH:mm");
+                if (i == 0) label += " " + LocalizationService.Instance.Get("（最新）");
+                choices.Add(new RestoreCopyChoice { DisplayText = label, BackupFileName = entry.FileName });
+            }
+            rows.Add(new RestoreFileRow
+            {
+                FileName = fileName,
+                SourcePath = file.Path,
+                BackupFolderPath = task.BackupFolderPath,
+                Copies = choices,
+                SelectedCopy = choices[0]
+            });
+        }
+        RestoreRows.ItemsSource = rows;
+        RestoreEmpty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private static string FormatSize(long bytes)
+    {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024.0).ToString("0.0") + " KB";
+        return (bytes / (1024.0 * 1024.0)).ToString("0.0") + " MB";
+    }
+
+    private async void CopyChoice_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not RestoreFileRow row || row.SelectedCopy == null) return;
+        bool ok = await ClipboardCopyService.CopySpecificAsync(row.BackupFolderPath, row.FileName, row.SelectedCopy.BackupFileName);
+        LocalizationService loc = LocalizationService.Instance;
+        string message = ok
+            ? string.Format(loc.Get("已复制 {0} 的 {1} 副本到剪贴板"), row.FileName, row.SelectedCopy.DisplayText)
+            : loc.Get("没有找到可复制的副本");
+        ContentDialog dialog = new ContentDialog
+        {
+            Title = loc.Get("复制副本"),
+            Content = message,
+            CloseButtonText = loc.Get("确定"),
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = XamlRoot
+        };
+        await dialog.ShowAsync();
+    }
+
+    private async void CopyAllChoices_Click(object sender, RoutedEventArgs e)
+    {
+        if (RestoreRows.ItemsSource is not List<RestoreFileRow> rows || rows.Count == 0) return;
+        List<(string backupFolderPath, string sourceFileName, string backupFileName)> selections = new List<(string, string, string)>();
+        foreach (RestoreFileRow row in rows)
+        {
+            if (row.SelectedCopy == null) continue;
+            selections.Add((row.BackupFolderPath, row.FileName, row.SelectedCopy.BackupFileName));
+        }
+        bool ok = await ClipboardCopyService.CopySelectedAsync(selections);
+        LocalizationService loc = LocalizationService.Instance;
+        string message = ok
+            ? string.Format(loc.Get("已复制 {0} 个文件的选中副本到剪贴板"), selections.Count)
+            : loc.Get("没有找到可复制的副本");
+        ContentDialog dialog = new ContentDialog
+        {
+            Title = loc.Get("复制副本"),
+            Content = message,
+            CloseButtonText = loc.Get("确定"),
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = XamlRoot
+        };
+        await dialog.ShowAsync();
+    }
+
+    private async void OpenBackupFolder_Click(object sender, RoutedEventArgs e)
+    {
+        string path = _detailTask?.BackupFolderPath;
+        if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+        {
+            AppLogger.Write("备份文件夹不存在: " + path);
+            LocalizationService loc = LocalizationService.Instance;
+            ContentDialog dialog = new ContentDialog
+            {
+                Title = loc.Get("打开备份文件夹"),
+                Content = loc.Get("备份文件夹不存在或无法访问"),
+                CloseButtonText = loc.Get("确定"),
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = XamlRoot
+            };
+            await dialog.ShowAsync();
+            return;
+        }
+        try
+        {
+            StorageFolder folder = await StorageFolder.GetFolderFromPathAsync(path);
+            await Launcher.LaunchFolderAsync(folder);
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Write("打开备份文件夹失败: " + path + ": " + ex.Message);
         }
     }
 

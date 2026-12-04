@@ -35,6 +35,19 @@
     <message><source>存档文件</source><translation>Save files</translation></message>
     <message><source>副本数</source><translation>Backup count</translation></message>
     <message><source>搜索任务</source><translation>Search tasks</translation></message>
+    <message><source>存档副本</source><translation>Archive copies</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制将其复制到剪贴板</source><translation>Select a copy for each file, then click Copy to place it on the clipboard</translation></message>
+    <message><source>该任务暂无可恢复的副本</source><translation>No copies available to restore for this task</translation></message>
+    <message><source>（最新）</source><translation>(latest)</translation></message>
+    <message><source>复制</source><translation>Copy</translation></message>
+    <message><source>已复制 {0} 的 {1} 副本到剪贴板</source><translation>Copied the {1} copy of {0} to the clipboard</translation></message>
+    <message><source>复制副本</source><translation>Copy backup</translation></message>
+    <message><source>一键复制选中副本</source><translation>Copy all selected</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制或一键复制将其复制到剪贴板</source><translation>Select a copy for each file, then click Copy or Copy all selected to place them on the clipboard</translation></message>
+    <message><source>已复制 {0} 个文件的选中副本到剪贴板</source><translation>Copied the selected copies of {0} files to the clipboard</translation></message>
+    <message><source>一键复制</source><translation>Copy all</translation></message>
+    <message><source>打开备份文件夹</source><translation>Open backup folder</translation></message>
+    <message><source>备份文件夹不存在或无法访问</source><translation>Backup folder does not exist or is inaccessible</translation></message>
 </context>
 <context>
     <name>SettingsPage</name>

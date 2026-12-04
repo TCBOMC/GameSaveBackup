@@ -35,6 +35,19 @@
     <message><source>存档文件</source><translation>存档文件</translation></message>
     <message><source>副本数</source><translation>副本数</translation></message>
     <message><source>搜索任务</source><translation>搜索任务</translation></message>
+    <message><source>存档副本</source><translation>存档副本</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制将其复制到剪贴板</source><translation>为每个文件选择要恢复的副本，点击复制将其复制到剪贴板</translation></message>
+    <message><source>该任务暂无可恢复的副本</source><translation>该任务暂无可恢复的副本</translation></message>
+    <message><source>（最新）</source><translation>（最新）</translation></message>
+    <message><source>复制</source><translation>复制</translation></message>
+    <message><source>已复制 {0} 的 {1} 副本到剪贴板</source><translation>已复制 {0} 的 {1} 副本到剪贴板</translation></message>
+    <message><source>复制副本</source><translation>复制副本</translation></message>
+    <message><source>一键复制选中副本</source><translation>一键复制选中副本</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制或一键复制将其复制到剪贴板</source><translation>为每个文件选择要恢复的副本，点击复制或一键复制将其复制到剪贴板</translation></message>
+    <message><source>已复制 {0} 个文件的选中副本到剪贴板</source><translation>已复制 {0} 个文件的选中副本到剪贴板</translation></message>
+    <message><source>一键复制</source><translation>一键复制</translation></message>
+    <message><source>打开备份文件夹</source><translation>打开备份文件夹</translation></message>
+    <message><source>备份文件夹不存在或无法访问</source><translation>备份文件夹不存在或无法访问</translation></message>
 </context>
 <context>
     <name>SettingsPage</name>

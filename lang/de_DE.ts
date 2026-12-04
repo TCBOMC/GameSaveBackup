@@ -100,6 +100,19 @@
     <message><source>请选择有效的备份文件夹。</source><translation>Bitte wählen Sie einen gültigen Sicherungsordner.</translation></message>
     <message><source>最多保留副本数需在 1 到 10000 之间。</source><translation>Die maximale Sicherungsanzahl muss zwischen 1 und 10000 liegen.</translation></message>
     <message><source>确定删除这个备份任务吗？已生成的备份文件不会被删除。</source><translation>Diese Sicherungsaufgabe löschen? Vorhandene Sicherungsdateien werden nicht entfernt.</translation></message>
+    <message><source>存档副本</source><translation>Archivkopien</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制将其复制到剪贴板</source><translation>Wählen Sie für jede Datei eine wiederherzustellende Kopie und klicken Sie auf Kopieren, um sie in die Zwischenablage zu kopieren</translation></message>
+    <message><source>该任务暂无可恢复的副本</source><translation>Für diese Aufgabe sind keine wiederherstellbaren Kopien vorhanden</translation></message>
+    <message><source>（最新）</source><translation>(neueste)</translation></message>
+    <message><source>复制</source><translation>Kopieren</translation></message>
+    <message><source>已复制 {0} 的 {1} 副本到剪贴板</source><translation>{1} von {0} wurde in die Zwischenablage kopiert</translation></message>
+    <message><source>复制副本</source><translation>Kopie kopieren</translation></message>
+    <message><source>一键复制选中副本</source><translation>Alle ausgewählten Kopien kopieren</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制或一键复制将其复制到剪贴板</source><translation>Wählen Sie für jede Datei eine wiederherzustellende Kopie und klicken Sie auf Kopieren oder Alle kopieren, um sie in die Zwischenablage zu kopieren</translation></message>
+    <message><source>已复制 {0} 个文件的选中副本到剪贴板</source><translation>Die ausgewählten Kopien von {0} Dateien wurden in die Zwischenablage kopiert</translation></message>
+    <message><source>一键复制</source><translation>Alle kopieren</translation></message>
+    <message><source>打开备份文件夹</source><translation>Backup-Ordner öffnen</translation></message>
+    <message><source>备份文件夹不存在或无法访问</source><translation>Backup-Ordner ist nicht vorhanden oder nicht zugänglich</translation></message>
 </context>
 <context>
     <name>About</name>

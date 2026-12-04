@@ -100,6 +100,19 @@
     <message><source>请选择有效的备份文件夹。</source><translation>有効なバックアップフォルダーを選択してください。</translation></message>
     <message><source>最多保留副本数需在 1 到 10000 之间。</source><translation>最大バックアップ数は 1 から 10000 の間で指定してください。</translation></message>
     <message><source>确定删除这个备份任务吗？已生成的备份文件不会被删除。</source><translation>このバックアップタスクを削除しますか？既存のバックアップファイルは削除されません。</translation></message>
+    <message><source>存档副本</source><translation>アーカイブのコピー</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制将其复制到剪贴板</source><translation>各ファイルに復元するコピーを選択し、[コピー] をクリックしてクリップボードにコピーします</translation></message>
+    <message><source>该任务暂无可恢复的副本</source><translation>このタスクには復元できるコピーがありません</translation></message>
+    <message><source>（最新）</source><translation>（最新）</translation></message>
+    <message><source>复制</source><translation>コピー</translation></message>
+    <message><source>已复制 {0} 的 {1} 副本到剪贴板</source><translation>{0} の {1} をクリップボードにコピーしました</translation></message>
+    <message><source>复制副本</source><translation>バックアップをコピー</translation></message>
+    <message><source>一键复制选中副本</source><translation>選択したコピーをすべてコピー</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制或一键复制将其复制到剪贴板</source><translation>各ファイルに復元するコピーを選択し、[コピー] または [一括コピー] をクリックしてクリップボードにコピーします</translation></message>
+    <message><source>已复制 {0} 个文件的选中副本到剪贴板</source><translation>{0} 個のファイルの選択したコピーをクリップボードにコピーしました</translation></message>
+    <message><source>一键复制</source><translation>一括コピー</translation></message>
+    <message><source>打开备份文件夹</source><translation>バックアップ フォルダーを開く</translation></message>
+    <message><source>备份文件夹不存在或无法访问</source><translation>バックアップ フォルダーが存在しない、またはアクセスできません</translation></message>
 </context>
 <context>
     <name>About</name>

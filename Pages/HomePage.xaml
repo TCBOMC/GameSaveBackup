@@ -123,6 +123,53 @@
                     </Grid>
                 </Border>
 
+                <Border
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16"
+                    Margin="0,16,0,0">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <TextBlock Text="{Binding [存档副本], Source={StaticResource Loc}}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                                <Button Padding="10,6" Click="OpenBackupFolder_Click" ToolTipService.ToolTip="{Binding [打开备份文件夹], Source={StaticResource Loc}}">
+                                    <FontIcon Glyph="&#xE8B7;" FontSize="14" />
+                                </Button>
+                                <Button Padding="10,6" Click="CopyAllChoices_Click" ToolTipService.ToolTip="{Binding [一键复制], Source={StaticResource Loc}}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                                        <TextBlock Text="{Binding [一键复制], Source={StaticResource Loc}}" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding [为每个文件选择要恢复的副本，点击复制或一键复制将其复制到剪贴板], Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,12" />
+                        <ItemsControl x:Name="RestoreRows">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" Padding="0,10,0,10" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                                        <FontIcon Grid.Column="0" Glyph="&#xE8B7;" FontSize="18" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding FileName}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding SizeText}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="2" ItemsSource="{Binding Copies}" SelectedItem="{Binding SelectedCopy, Mode=TwoWay}" DisplayMemberPath="DisplayText" MinWidth="220" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                        <Button Grid.Column="3" Click="CopyChoice_Click" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                                                <TextBlock Text="{Binding [复制], Source={StaticResource Loc}}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="RestoreEmpty" Text="{Binding [该任务暂无可恢复的副本], Source={StaticResource Loc}}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+
                 <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" Margin="0,24" />
 
                 <TextBlock Text="{Binding [备份统计], Source={StaticResource Loc}}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,6" />

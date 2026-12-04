@@ -100,6 +100,19 @@
     <message><source>请选择有效的备份文件夹。</source><translation>請選擇有效的備份資料夾。</translation></message>
     <message><source>最多保留副本数需在 1 到 10000 之间。</source><translation>最多保留備份數需在 1 到 10000 之間。</translation></message>
     <message><source>确定删除这个备份任务吗？已生成的备份文件不会被删除。</source><translation>確定刪除這個備份任務嗎？已產生的備份檔案不會被刪除。</translation></message>
+    <message><source>存档副本</source><translation>存檔副本</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制将其复制到剪贴板</source><translation>為每個檔案選擇要還原的副本，點擊複製將其複製到剪貼簿</translation></message>
+    <message><source>该任务暂无可恢复的副本</source><translation>該任務暫無可還原的副本</translation></message>
+    <message><source>（最新）</source><translation>（最新）</translation></message>
+    <message><source>复制</source><translation>複製</translation></message>
+    <message><source>已复制 {0} 的 {1} 副本到剪贴板</source><translation>已複製 {0} 的 {1} 副本到剪貼簿</translation></message>
+    <message><source>复制副本</source><translation>複製副本</translation></message>
+    <message><source>一键复制选中副本</source><translation>一鍵複製選中副本</translation></message>
+    <message><source>为每个文件选择要恢复的副本，点击复制或一键复制将其复制到剪贴板</source><translation>為每個檔案選擇要還原的副本，點擊複製或一鍵複製將其複製到剪貼簿</translation></message>
+    <message><source>已复制 {0} 个文件的选中副本到剪贴板</source><translation>已複製 {0} 個檔案的選中副本到剪貼簿</translation></message>
+    <message><source>一键复制</source><translation>一鍵複製</translation></message>
+    <message><source>打开备份文件夹</source><translation>開啟備份資料夾</translation></message>
+    <message><source>备份文件夹不存在或无法访问</source><translation>備份資料夾不存在或無法存取</translation></message>
 </context>
 <context>
     <name>About</name>
