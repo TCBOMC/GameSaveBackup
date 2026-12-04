@@ -84,6 +84,13 @@ public partial class MainWindow : Window
         AppTitleBar.Title = appTitle;
     }
 
+    public void BringToFront()
+    {
+        if (_windowPresenter != null && _windowPresenter.State == OverlappedPresenterState.Minimized) _windowPresenter.Restore();
+        Activate();
+        AppLogger.Write("已激活现有主窗口");
+    }
+
     private void AttachHomePage()
     {
         if (_homePage == null) return;
