@@ -42,6 +42,8 @@
     <message><source>界面语言</source><translation>Langue</translation></message>
     <message><source>选择应用界面显示的语言</source><translation>Choisir la langue de l'interface</translation></message>
     <message><source>开机时在后台自动启动备份服务</source><translation>Démarrer automatiquement le service de sauvegarde en arrière-plan au lancement</translation></message>
+    <message><source>默认备份目录</source><translation>Dossier de sauvegarde par défaut</translation></message>
+    <message><source>新建任务时自动填入的备份文件夹路径，任务名会拼接到此路径后</source><translation>Chemin du dossier saisi automatiquement lors de la création d'une tâche ; le nom de la tâche y est ajouté</translation></message>
     <message><source>备份频率</source><translation>Intervalle de sauvegarde</translation></message>
     <message><source>备份服务检查存档变化的间隔（秒），最小 1 秒</source><translation>Fréquence de vérification des modifications (secondes), minimum 1 seconde</translation></message>
     <message><source>备份任务</source><translation>Tâches de sauvegarde</translation></message>

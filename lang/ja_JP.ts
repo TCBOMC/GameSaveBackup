@@ -42,6 +42,8 @@
     <message><source>界面语言</source><translation>言語</translation></message>
     <message><source>选择应用界面显示的语言</source><translation>アプリの表示言語を選択</translation></message>
     <message><source>开机时在后台自动启动备份服务</source><translation>起動時にバックアップサービスをバックグラウンドで自動開始</translation></message>
+    <message><source>默认备份目录</source><translation>既定のバックアップ フォルダー</translation></message>
+    <message><source>新建任务时自动填入的备份文件夹路径，任务名会拼接到此路径后</source><translation>タスク作成時に自動入力されるバックアップ フォルダーのパス。タスク名がこのパスの末尾に追加されます</translation></message>
     <message><source>备份频率</source><translation>バックアップ間隔</translation></message>
     <message><source>备份服务检查存档变化的间隔（秒），最小 1 秒</source><translation>バックアップサービスがセーブの変更を確認する間隔（秒）、最小 1 秒</translation></message>
     <message><source>备份任务</source><translation>バックアップタスク</translation></message>

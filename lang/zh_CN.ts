@@ -63,6 +63,8 @@
     <message><source>选择应用界面显示的语言</source><translation>选择应用界面显示的语言</translation></message>
     <message><source>开机自启</source><translation>开机自启</translation></message>
     <message><source>开机时在后台自动启动备份服务</source><translation>开机时在后台自动启动备份服务</translation></message>
+    <message><source>默认备份目录</source><translation>默认备份目录</translation></message>
+    <message><source>新建任务时自动填入的备份文件夹路径，任务名会拼接到此路径后</source><translation>新建任务时自动填入的备份文件夹路径，任务名会拼接到此路径后</translation></message>
     <message><source>备份频率</source><translation>备份频率</translation></message>
     <message><source>备份服务检查存档变化的间隔（秒），最小 1 秒</source><translation>备份服务检查存档变化的间隔（秒），最小 1 秒</translation></message>
     <message><source>游戏存档自动备份</source><translation>游戏存档自动备份</translation></message>

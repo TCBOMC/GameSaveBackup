@@ -82,6 +82,16 @@
                                    ValueChanged="IntervalNumberBox_ValueChanged" />
                     </toolkit:SettingsCard>
 
+                    <toolkit:SettingsCard Header="{x:Bind Loc.Get('默认备份目录')}" Description="{x:Bind Loc.Get('新建任务时自动填入的备份文件夹路径，任务名会拼接到此路径后')}">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8B7;" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBox x:Name="DefaultFolderBox" MinWidth="320" TextChanged="DefaultFolderBox_TextChanged" />
+                            <Button Content="{x:Bind Loc.Get('浏览...')}" Click="BrowseDefaultFolder_Click" />
+                        </StackPanel>
+                    </toolkit:SettingsCard>
+
                     <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="{x:Bind Loc.Get('关于')}" />
                     <toolkit:SettingsExpander Margin="0,0,0,36" Header="{x:Bind Loc.Get('游戏存档自动备份')}" Description="{x:Bind Copyright}">
                         <toolkit:SettingsExpander.HeaderIcon>

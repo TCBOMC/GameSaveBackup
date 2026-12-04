@@ -25,6 +25,8 @@ public sealed partial class TaskEditorWindow : Window
     private readonly BackupTask _task;
     private readonly ObservableCollection<SourceFileEntry> _files = new ObservableCollection<SourceFileEntry>();
     private string _iconPath;
+    private string _defaultBackupFolder;
+    private string _lastAutoFolder;
 
     public TaskEditorWindow(BackupTask task)
     {
@@ -64,6 +66,32 @@ public sealed partial class TaskEditorWindow : Window
                 _files.Add(new SourceFileEntry { Path = file.Path, LastHash = file.LastHash });
             }
         }
+        else
+        {
+            _defaultBackupFolder = AppSettings.Load().DefaultBackupFolder;
+            try
+            {
+                Directory.CreateDirectory(_defaultBackupFolder);
+            }
+            catch (Exception ex)
+            {
+                AppLogger.Write("创建默认备份目录失败: " + ex.Message);
+            }
+            FolderBox.Text = _defaultBackupFolder;
+            NameBox.TextChanged += NameBox_TextChanged;
+        }
+    }
+
+    // 只在新建任务且路径仍是默认目录（或上次自动拼出的目录）时跟随任务名更新
+    private void NameBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        string current = FolderBox.Text.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        if (!string.Equals(current, _defaultBackupFolder, StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(current, _lastAutoFolder, StringComparison.OrdinalIgnoreCase)) return;
+        string name = BackupPaths.SanitizeFileName(NameBox.Text.Trim());
+        string folder = string.IsNullOrEmpty(name) ? _defaultBackupFolder : Path.Combine(_defaultBackupFolder, name);
+        FolderBox.Text = folder;
+        _lastAutoFolder = folder;
     }
 
     private bool _centered;
@@ -198,8 +226,23 @@ public sealed partial class TaskEditorWindow : Window
         }
         if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
         {
-            await ShowMessage(Loc("提示"), Loc("请选择有效的备份文件夹。"));
-            return;
+            string root = _defaultBackupFolder ?? AppSettings.BuiltInBackupFolder;
+            bool underBackupRoot = AppSettings.IsUnderBackupRoot(folder, AppSettings.BuiltInBackupFolder) || AppSettings.IsUnderBackupRoot(folder, root);
+            if (string.IsNullOrEmpty(folder) || !underBackupRoot)
+            {
+                await ShowMessage(Loc("提示"), Loc("请选择有效的备份文件夹。"));
+                return;
+            }
+            try
+            {
+                Directory.CreateDirectory(folder);
+            }
+            catch (Exception ex)
+            {
+                AppLogger.Write("创建备份目录失败: " + folder + ": " + ex.Message);
+                await ShowMessage(Loc("提示"), Loc("请选择有效的备份文件夹。"));
+                return;
+            }
         }
         if (_files.Count == 0)
         {

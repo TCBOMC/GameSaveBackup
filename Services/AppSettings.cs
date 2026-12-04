@@ -14,11 +14,14 @@ public sealed class AppSettings
     public const int DefaultBackupIntervalSeconds = 60;
     public const int MinBackupIntervalSeconds = 1;
 
+    public static string BuiltInBackupFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameSaveBackup", "Backups");
+
     public string Theme { get; set; } = "Default";
     public string NavigationStyle { get; set; } = "Left";
     public string Language { get; set; } = LocalizationService.SystemLanguage;
     public bool StartOnBoot { get; set; }
     public int BackupIntervalSeconds { get; set; } = DefaultBackupIntervalSeconds;
+    public string DefaultBackupFolder { get; set; } = BuiltInBackupFolder;
 
     private static string SettingsPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameSaveBackup", "ui-settings.json");
 
@@ -33,6 +36,7 @@ public sealed class AppSettings
                 if (settings.Theme != "Light" && settings.Theme != "Dark") settings.Theme = "Default";
                 if (settings.NavigationStyle != "Top") settings.NavigationStyle = "Left";
                 if (settings.BackupIntervalSeconds < MinBackupIntervalSeconds) settings.BackupIntervalSeconds = DefaultBackupIntervalSeconds;
+                settings.DefaultBackupFolder = NormalizeBackupFolder(settings.DefaultBackupFolder);
             }
             else settings = new AppSettings();
         }
@@ -46,10 +50,38 @@ public sealed class AppSettings
         return settings;
     }
 
+    public static string NormalizeBackupFolder(string folder)
+    {
+        if (string.IsNullOrWhiteSpace(folder)) return BuiltInBackupFolder;
+        string expanded = Environment.ExpandEnvironmentVariables(folder.Trim());
+        if (string.IsNullOrWhiteSpace(expanded)) return BuiltInBackupFolder;
+        string normalized = expanded.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        return normalized.Length > 0 && normalized[normalized.Length - 1] == ':' ? expanded : normalized;
+    }
+
+    public static bool IsUnderBackupRoot(string folder, string root)
+    {
+        if (string.IsNullOrWhiteSpace(folder) || string.IsNullOrWhiteSpace(root)) return false;
+        try
+        {
+            string fullFolder = Path.GetFullPath(Environment.ExpandEnvironmentVariables(folder.Trim()));
+            string fullRoot = Path.GetFullPath(Environment.ExpandEnvironmentVariables(root.Trim()));
+            fullRoot = fullRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (string.Equals(fullFolder, fullRoot, StringComparison.OrdinalIgnoreCase)) return true;
+            return fullFolder.StartsWith(fullRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Write("检查备份目录范围失败: " + ex.Message);
+            return false;
+        }
+    }
+
     public void Save()
     {
         try
         {
+            DefaultBackupFolder = NormalizeBackupFolder(DefaultBackupFolder);
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath));
             File.WriteAllText(SettingsPath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
         }

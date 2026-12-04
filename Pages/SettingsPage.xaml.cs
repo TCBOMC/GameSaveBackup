@@ -4,7 +4,10 @@ using GameSaveBackup.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage;
+using Windows.Storage.Pickers;
 using Windows.System;
+using WinRT.Interop;
 
 namespace GameSaveBackup.Pages;
 
@@ -67,6 +70,7 @@ public sealed partial class SettingsPage : Page
         if (LanguageCombo.SelectedItem == null && LocalizationService.Instance.Languages.Count > 0) LanguageCombo.SelectedItem = LocalizationService.Instance.Languages.First();
         StartupToggle.IsOn = _settings.StartOnBoot;
         IntervalNumberBox.Value = _settings.BackupIntervalSeconds;
+        DefaultFolderBox.Text = _settings.DefaultBackupFolder;
         _loaded = true;
     }
 
@@ -142,6 +146,24 @@ public sealed partial class SettingsPage : Page
         _settings.BackupIntervalSeconds = seconds;
         _settings.Save();
         _ = App.Instance.SetBackupIntervalAsync(seconds);
+    }
+
+    private void DefaultFolderBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_loaded) return;
+        string folder = DefaultFolderBox.Text.Trim();
+        if (string.IsNullOrEmpty(folder)) return;
+        _settings.DefaultBackupFolder = AppSettings.NormalizeBackupFolder(folder);
+        _settings.Save();
+    }
+
+    private async void BrowseDefaultFolder_Click(object sender, RoutedEventArgs e)
+    {
+        FolderPicker picker = new FolderPicker { SuggestedStartLocation = PickerLocationId.ComputerFolder };
+        picker.FileTypeFilter.Add("*");
+        InitializeWithWindow.Initialize(picker, new IntPtr(unchecked((long)App.Instance.HomeWindow.AppWindow.Id.Value)));
+        StorageFolder folder = await picker.PickSingleFolderAsync();
+        if (folder != null) DefaultFolderBox.Text = folder.Path;
     }
 
     private void CloneRepoCard_Click(object sender, RoutedEventArgs e)

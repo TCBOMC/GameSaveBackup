@@ -42,6 +42,8 @@
     <message><source>界面语言</source><translation>介面語言</translation></message>
     <message><source>选择应用界面显示的语言</source><translation>選擇應用程式介面顯示的語言</translation></message>
     <message><source>开机时在后台自动启动备份服务</source><translation>開機時在背景自動啟動備份服務</translation></message>
+    <message><source>默认备份目录</source><translation>預設備份資料夾</translation></message>
+    <message><source>新建任务时自动填入的备份文件夹路径，任务名会拼接到此路径后</source><translation>建立工作時自動填入的備份資料夾路徑，工作名稱會接在此路徑後</translation></message>
     <message><source>备份频率</source><translation>備份頻率</translation></message>
     <message><source>备份服务检查存档变化的间隔（秒），最小 1 秒</source><translation>備份服務檢查存檔變化的間隔（秒），最小 1 秒</translation></message>
     <message><source>备份任务</source><translation>備份任務</translation></message>

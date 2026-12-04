@@ -42,6 +42,8 @@
     <message><source>界面语言</source><translation>Язык</translation></message>
     <message><source>选择应用界面显示的语言</source><translation>Выберите язык интерфейса приложения</translation></message>
     <message><source>开机时在后台自动启动备份服务</source><translation>Автоматически запускать службу резервного копирования в фоне при старте</translation></message>
+    <message><source>默认备份目录</source><translation>Папка резервных копий по умолчанию</translation></message>
+    <message><source>新建任务时自动填入的备份文件夹路径，任务名会拼接到此路径后</source><translation>Путь папки, автоматически подставляемый при создании задачи; имя задачи добавляется в конец этого пути</translation></message>
     <message><source>备份频率</source><translation>Интервал копирования</translation></message>
     <message><source>备份服务检查存档变化的间隔（秒），最小 1 秒</source><translation>Как часто служба проверяет изменения сохранений (секунд), минимум 1 секунда</translation></message>
     <message><source>备份任务</source><translation>Задачи резервного копирования</translation></message>

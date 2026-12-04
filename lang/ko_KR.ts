@@ -42,6 +42,8 @@
     <message><source>界面语言</source><translation>언어</translation></message>
     <message><source>选择应用界面显示的语言</source><translation>앱 인터페이스에 사용할 언어 선택</translation></message>
     <message><source>开机时在后台自动启动备份服务</source><translation>시작 시 백업 서비스를 백그라운드에서 자동 실행</translation></message>
+    <message><source>默认备份目录</source><translation>기본 백업 폴더</translation></message>
+    <message><source>新建任务时自动填入的备份文件夹路径，任务名会拼接到此路径后</source><translation>작업을 만들 때 자동으로 입력되는 백업 폴더 경로이며, 작업 이름이 이 경로 뒤에 추가됩니다</translation></message>
     <message><source>备份频率</source><translation>백업 주기</translation></message>
     <message><source>备份服务检查存档变化的间隔（秒），最小 1 秒</source><translation>백업 서비스가 세이브 변경을 확인하는 간격(초), 최소 1초</translation></message>
     <message><source>备份任务</source><translation>백업 작업</translation></message>
