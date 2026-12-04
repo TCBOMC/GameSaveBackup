@@ -67,6 +67,84 @@ public sealed partial class HomePage : Page
         public int Count;
     }
 
+    /// <summary>
+    /// 时间轴布局：按 6h 切块，含"现在"的首块强制保留，连续无活动的块合并成省略区并压缩成固定宽度，
+    /// 对外提供 hour→x 的非线性映射与省略区折线位置。主页与详情页时间轴共用。
+    /// </summary>
+    private sealed class TimelineLayout
+    {
+        // 省略区压缩后的宽度必须大于 6h 主刻度的标签宽度（76），否则两端日期标签会重叠
+        private const double GapWidth = 88;
+        private readonly List<(int startHour, int endHour, double startX, double endX, bool isGap)> _runs;
+
+        public double TotalWidth { get; }
+        public IReadOnlyList<(double startX, double endX)> Gaps { get; }
+
+        public TimelineLayout(int spanHours, HashSet<int> activeHours)
+        {
+            int blockCount = Math.Max(1, spanHours / 6);
+            bool[] omit = new bool[blockCount];
+            for (int b = 1; b < blockCount; b++)
+            {
+                bool hasActivity = false;
+                for (int h = b * 6; h < b * 6 + 6; h++)
+                {
+                    if (activeHours.Contains(h)) { hasActivity = true; break; }
+                }
+                omit[b] = !hasActivity;
+            }
+
+            List<(int start, int end, bool gap)> logical = new List<(int, int, bool)>();
+            for (int b = 0; b < blockCount;)
+            {
+                bool gap = omit[b];
+                int end = b;
+                while (end + 1 < blockCount && omit[end + 1] == gap) end++;
+                logical.Add((b * 6, (end + 1) * 6, gap));
+                b = end + 1;
+            }
+
+            double rawWidth = spanHours * HourWidth;
+            double cursor = rawWidth;
+            List<(int, int, double, double, bool)> runs = new List<(int, int, double, double, bool)>();
+            List<(double, double)> gaps = new List<(double, double)>();
+            foreach ((int start, int end, bool gap) in logical)
+            {
+                double width = gap ? GapWidth : (end - start) * HourWidth;
+                double startX = cursor;
+                double endX = cursor - width;
+                runs.Add((start, end, startX, endX, gap));
+                if (gap) gaps.Add((endX, startX));
+                cursor = endX;
+            }
+
+            double offset = cursor;
+            _runs = runs.Select(r => (r.Item1, r.Item2, r.Item3 - offset, r.Item4 - offset, r.Item5)).ToList();
+            Gaps = gaps.Select(g => (g.Item1 - offset, g.Item2 - offset)).ToList();
+            TotalWidth = rawWidth - offset;
+        }
+
+        public double HourToX(int hour)
+        {
+            foreach ((int startHour, int endHour, double startX, double endX, bool isGap) in _runs)
+            {
+                if (hour < startHour || hour > endHour) continue;
+                double span = endHour - startHour;
+                return span <= 0 ? startX : startX - (hour - startHour) * (startX - endX) / span;
+            }
+            return TotalWidth;
+        }
+
+        public bool IsGapInterior(int hour)
+        {
+            foreach ((int startHour, int endHour, double startX, double endX, bool isGap) in _runs)
+            {
+                if (isGap && hour > startHour && hour < endHour) return true;
+            }
+            return false;
+        }
+    }
+
     /// <summary>概览卡片视图：真实任务 + 从后端现场取回的副本时间。</summary>
     private sealed class TaskRow
     {
@@ -176,10 +254,11 @@ public sealed partial class HomePage : Page
 
         DateTime now = DateTime.Now;
         List<List<BackupTimeEntry>> allCopies = rows.Select(r => r.Copies).ToList();
-        int spanHours = ComputeSpanHours(allCopies.SelectMany(c => c), now);
-        double totalWidth = spanHours * HourWidth;
-        BuildAxis(AxisHeader, now, spanHours, totalWidth);
-        BuildBars(BarsHost, allCopies, now, totalWidth, 84, index => Palette[index % Palette.Length]);
+        IEnumerable<BackupTimeEntry> everyCopy = allCopies.SelectMany(c => c);
+        int spanHours = ComputeSpanHours(everyCopy, now);
+        TimelineLayout layout = new TimelineLayout(spanHours, CollectActiveHours(everyCopy, now));
+        BuildAxis(AxisHeader, now, spanHours, layout);
+        BuildBars(BarsHost, allCopies, now, layout, 84, index => Palette[index % Palette.Length]);
         ScrollToNow(GlobalTimelineScroller);
     }
 
@@ -218,22 +297,38 @@ public sealed partial class HomePage : Page
             int hour = (int)Math.Floor((now - copy.Time).TotalHours);
             if (hour > maxHour) maxHour = hour;
         }
-        return Math.Max(24, (int)(Math.Ceiling((maxHour + 6) / 12.0) * 12));
+        // 轴只延伸到包含最早副本的那个 6h 块的左边界：该块内必有活动，更早的空块不再纳入跨度
+        return Math.Max(6, (maxHour / 6 + 1) * 6);
     }
 
-    private static void BuildAxis(Canvas host, DateTime now, int spanHours, double totalWidth)
+    /// <summary>把副本时间换算成距现在的整点小时集合，供时间轴判断哪些 6h 块有活动。</summary>
+    private static HashSet<int> CollectActiveHours(IEnumerable<BackupTimeEntry> copies, DateTime now)
+    {
+        HashSet<int> hours = new HashSet<int>();
+        foreach (BackupTimeEntry copy in copies)
+        {
+            int hour = (int)Math.Floor((now - copy.Time).TotalHours);
+            if (hour < 0) hour = 0;
+            hours.Add(hour);
+        }
+        return hours;
+    }
+
+    private static void BuildAxis(Canvas host, DateTime now, int spanHours, TimelineLayout layout)
     {
         host.Children.Clear();
+        double totalWidth = layout.TotalWidth;
         host.Width = totalWidth;
 
         Brush accent = new SolidColorBrush(Color.FromArgb(255, 0, 120, 212));
-        TextBlock nowLabel = new TextBlock { Text = LocalizationService.Instance.Get("现在"), FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = accent };
-        Canvas.SetLeft(nowLabel, Math.Max(0, totalWidth - 44));
+        TextBlock nowLabel = new TextBlock { Text = LocalizationService.Instance.Get("现在"), FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = accent, Width = 100, TextAlignment = Microsoft.UI.Xaml.TextAlignment.Right };
+        Canvas.SetLeft(nowLabel, totalWidth - 100);
         Canvas.SetTop(nowLabel, 50);
         host.Children.Add(nowLabel);
 
         for (int hour = 0; hour <= spanHours; hour++)
         {
+            if (layout.IsGapInterior(hour)) continue;
             bool major = hour % 6 == 0;
             double tickHeight = major ? 14 : 6;
             Border tick = new Border
@@ -242,36 +337,59 @@ public sealed partial class HomePage : Page
                 Height = tickHeight,
                 Background = new SolidColorBrush(major ? Color.FromArgb(255, 130, 140, 150) : Color.FromArgb(255, 190, 196, 202))
             };
-            Canvas.SetLeft(tick, totalWidth - hour * HourWidth);
+            double x = layout.HourToX(hour);
+            Canvas.SetLeft(tick, x);
             Canvas.SetTop(tick, 76 - tickHeight);
             host.Children.Add(tick);
 
             if (!major) continue;
             DateTime point = now.AddHours(-hour);
             // 镜像原标签位置，使标签跟着刻度一起翻转，两端都不溢出画布
-            double oldLeft = Math.Clamp(hour * HourWidth - 34, 0, Math.Max(0, totalWidth - 76));
+            double distRight = totalWidth - x;
+            double oldLeft = Math.Clamp(distRight - 34, 0, Math.Max(0, totalWidth - 76));
             double labelLeft = totalWidth - oldLeft - 76;
             TextBlock dateLabel = new TextBlock { Text = point.ToString("yyyy-MM-dd"), FontSize = 11, Foreground = new SolidColorBrush(Color.FromArgb(255, 110, 118, 126)) };
-            Canvas.SetLeft(dateLabel, labelLeft);
+            if (hour == 0) { dateLabel.Width = 100; dateLabel.TextAlignment = Microsoft.UI.Xaml.TextAlignment.Right; }
+            Canvas.SetLeft(dateLabel, hour == 0 ? totalWidth - 100 : labelLeft);
             Canvas.SetTop(dateLabel, 2);
             host.Children.Add(dateLabel);
             TextBlock hourLabel = new TextBlock { Text = point.ToString("HH") + LocalizationService.Instance.Get("时"), FontSize = 11, Foreground = new SolidColorBrush(Color.FromArgb(255, 110, 118, 126)) };
-            Canvas.SetLeft(hourLabel, labelLeft);
+            if (hour == 0) { hourLabel.Width = 100; hourLabel.TextAlignment = Microsoft.UI.Xaml.TextAlignment.Right; }
+            Canvas.SetLeft(hourLabel, hour == 0 ? totalWidth - 100 : labelLeft);
             Canvas.SetTop(hourLabel, 20);
             host.Children.Add(hourLabel);
         }
+
+        Brush breakBrush = new SolidColorBrush(Color.FromArgb(255, 130, 140, 150));
+        foreach ((double startX, double endX) in layout.Gaps)
+        {
+            double cx = (startX + endX) / 2;
+            // 断点标记：两条平行斜线各穿过一条向外延伸的水平线，斜线底端 y=76 与大刻度下边缘对齐
+            Microsoft.UI.Xaml.Shapes.Line[] marks =
+            {
+                new Microsoft.UI.Xaml.Shapes.Line { X1 = cx - 9, Y1 = 76, X2 = cx - 1, Y2 = 62, Stroke = breakBrush, StrokeThickness = 1.5 },
+                new Microsoft.UI.Xaml.Shapes.Line { X1 = cx - 21, Y1 = 69, X2 = cx - 5, Y2 = 69, Stroke = breakBrush, StrokeThickness = 1.5 },
+                new Microsoft.UI.Xaml.Shapes.Line { X1 = cx + 1, Y1 = 76, X2 = cx + 9, Y2 = 62, Stroke = breakBrush, StrokeThickness = 1.5 },
+                new Microsoft.UI.Xaml.Shapes.Line { X1 = cx + 5, Y1 = 69, X2 = cx + 21, Y2 = 69, Stroke = breakBrush, StrokeThickness = 1.5 },
+            };
+            foreach (Microsoft.UI.Xaml.Shapes.Line mark in marks) host.Children.Add(mark);
+        }
     }
 
-    private static void BuildBars(StackPanel host, List<List<BackupTimeEntry>> rows, DateTime now, double totalWidth, double rowHeight, Func<int, Color> colorPicker)
+    private static void BuildBars(StackPanel host, List<List<BackupTimeEntry>> rows, DateTime now, TimelineLayout layout, double rowHeight, Func<int, Color> colorPicker)
     {
         host.Children.Clear();
+        double totalWidth = layout.TotalWidth;
         for (int index = 0; index < rows.Count; index++)
         {
             Canvas row = new Canvas { Height = rowHeight, Width = totalWidth, Margin = new Thickness(0, 0, 0, 8) };
             SolidColorBrush brush = new SolidColorBrush(colorPicker(index));
             foreach (ActivitySegment segment in BuildSegments(rows[index], now))
             {
-                double width = (segment.EndHour - segment.StartHour + 1) * HourWidth;
+                // 横条右边界在 StartHour 刻度、左边界在 EndHour+1 刻度；用映射换算，含省略区时自动缩窄
+                double right = layout.HourToX(segment.StartHour);
+                double left = layout.HourToX(segment.EndHour + 1);
+                double width = Math.Max(HourWidth, right - left);
                 Border bar = new Border
                 {
                     Width = width,
@@ -292,8 +410,7 @@ public sealed partial class HomePage : Page
                 DateTime from = now.AddHours(-segment.EndHour);
                 DateTime to = now.AddHours(-segment.StartHour);
                 ToolTipService.SetToolTip(bar, from.ToString("yyyy-MM-dd HH:mm") + " ~ " + to.ToString("yyyy-MM-dd HH:mm") + " · " + segment.Count + " " + LocalizationService.Instance.Get("份备份"));
-                // 镜像：横条左边缘 = 总宽 - 原左边缘 - 条宽；现在贴右，过去向左延伸
-                Canvas.SetLeft(bar, totalWidth - segment.StartHour * HourWidth - width);
+                Canvas.SetLeft(bar, left);
                 Canvas.SetTop(bar, (rowHeight - 36) / 2);
                 row.Children.Add(bar);
             }
@@ -939,8 +1056,8 @@ public sealed partial class HomePage : Page
 
         DateTime now = DateTime.Now;
         int spanHours = ComputeSpanHours(copies, now);
-        double totalWidth = spanHours * HourWidth;
-        BuildAxis(FileAxisHeader, now, spanHours, totalWidth);
+        TimelineLayout layout = new TimelineLayout(spanHours, CollectActiveHours(copies, now));
+        BuildAxis(FileAxisHeader, now, spanHours, layout);
 
         List<List<BackupTimeEntry>> rows = new List<List<BackupTimeEntry>>();
         foreach (SourceFileEntry file in task.Files)
@@ -959,7 +1076,7 @@ public sealed partial class HomePage : Page
             label.Child = text;
             FileTimelineLabels.Children.Add(label);
         }
-        BuildBars(FileBarsHost, rows, now, totalWidth, 84, index => Palette[index % Palette.Length]);
+        BuildBars(FileBarsHost, rows, now, layout, 84, index => Palette[index % Palette.Length]);
         ScrollToNow(FileTimelineScroller);
     }
 }
