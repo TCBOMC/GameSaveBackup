@@ -188,18 +188,6 @@
                     Padding="16"
                     Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock Text="{Binding [各存档文件的副本数量], Source={StaticResource Loc}}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <Grid x:Name="FileChartHost" Height="300" />
-                    </StackPanel>
-                </Border>
-
-                <Border
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="16">
-                    <StackPanel>
                         <TextBlock Text="{Binding [各存档文件的备份活动时间表], Source={StaticResource Loc}}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
                         <TextBlock Text="{Binding [横条为活跃时间段，数字为该段备份份数 · 时间轴右端为现在，向左为过去], Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,12" />
                         <Grid ColumnDefinitions="240,*">
@@ -214,6 +202,18 @@
                                 </StackPanel>
                             </ScrollViewer>
                         </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [各存档文件的副本数量], Source={StaticResource Loc}}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <Grid x:Name="FileChartHost" Height="300" />
                     </StackPanel>
                 </Border>
             </StackPanel>
