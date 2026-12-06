@@ -124,13 +124,17 @@ public sealed partial class HomePage : Page
             TotalWidth = rawWidth - offset;
         }
 
-        public double HourToX(int hour)
+        public double HourToX(int hour) => HourToX((double)hour);
+
+        /// <summary>精确到秒的时间→x：小时数用 double 保留小数部分，在同一 run 内线性插值，折叠区按端点处理。</summary>
+        public double HourToX(double hours)
         {
+            if (hours < 0) hours = 0;
             foreach ((int startHour, int endHour, double startX, double endX, bool isGap) in _runs)
             {
-                if (hour < startHour || hour > endHour) continue;
+                if (hours < startHour || hours > endHour) continue;
                 double span = endHour - startHour;
-                return span <= 0 ? startX : startX - (hour - startHour) * (startX - endX) / span;
+                return span <= 0 ? startX : startX - (hours - startHour) * (startX - endX) / span;
             }
             return TotalWidth;
         }
@@ -174,6 +178,7 @@ public sealed partial class HomePage : Page
     {
         public string DisplayText { get; set; }
         public string BackupFileName { get; set; }
+        public DateTime Time { get; set; }
     }
 
     private sealed class RestoreFileRow : INotifyPropertyChanged
@@ -219,6 +224,9 @@ public sealed partial class HomePage : Page
     public event Action RequestGlobalScope;
 
     private BackupTask _detailTask;
+    private DateTime _detailTimelineNow;
+    private TimelineLayout _detailTimelineLayout;
+    private readonly List<string> _detailTimelineFileNames = new List<string>();
 
     public HomePage()
     {
@@ -393,14 +401,14 @@ public sealed partial class HomePage : Page
                 Border bar = new Border
                 {
                     Width = width,
-                    Height = 36,
+                    Height = 32,
                     CornerRadius = new CornerRadius(7),
                     Background = brush
                 };
                 TextBlock label = new TextBlock
                 {
                     Text = segment.Count + " " + LocalizationService.Instance.Get("份"),
-                    FontSize = 12,
+                    FontSize = 11,
                     Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 255, 255)),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
@@ -411,7 +419,7 @@ public sealed partial class HomePage : Page
                 DateTime to = now.AddHours(-segment.StartHour);
                 ToolTipService.SetToolTip(bar, from.ToString("yyyy-MM-dd HH:mm") + " ~ " + to.ToString("yyyy-MM-dd HH:mm") + " · " + segment.Count + " " + LocalizationService.Instance.Get("份备份"));
                 Canvas.SetLeft(bar, left);
-                Canvas.SetTop(bar, (rowHeight - 36) / 2);
+                Canvas.SetTop(bar, (rowHeight - 32) / 2);
                 row.Children.Add(bar);
             }
             host.Children.Add(row);
@@ -447,6 +455,82 @@ public sealed partial class HomePage : Page
             segments.Add(new ActivitySegment { StartHour = start, EndHour = end, Count = count });
         }
         return segments;
+    }
+
+    /// <summary>在指定文件行画选中副本的时间竖条：白色、细、两端圆润、带阴影，每行只保留一个。</summary>
+    private static void SetSelectionMarker(Canvas row, DateTime? time, DateTime now, TimelineLayout layout, double rowHeight)
+    {
+        const string markerTag = "SelectionMarker";
+        for (int i = row.Children.Count - 1; i >= 0; i--)
+        {
+            if (row.Children[i] is FrameworkElement element && Equals(element.Tag, markerTag)) row.Children.RemoveAt(i);
+        }
+        if (!time.HasValue) return;
+
+        double x = layout.HourToX((now - time.Value).TotalHours);
+        const double markerWidth = 4;
+        const double markerHeight = 42;
+        double markerTop = (rowHeight - markerHeight) / 2;
+
+        // 三层半透明黑由外向内叠加，形成四周均匀的柔和阴影
+        (double width, double height, byte alpha)[] shadowLayers =
+        {
+            (12, 50, 18),
+            (9, 46, 32),
+            (6, 44, 55)
+        };
+        foreach ((double width, double height, byte alpha) in shadowLayers)
+        {
+            Border shadow = new Border
+            {
+                Tag = markerTag,
+                Width = width,
+                Height = height,
+                CornerRadius = new CornerRadius(width / 2),
+                Background = new SolidColorBrush(Color.FromArgb(alpha, 0, 0, 0)),
+                IsHitTestVisible = false
+            };
+            Canvas.SetLeft(shadow, x - width / 2);
+            Canvas.SetTop(shadow, markerTop + (markerHeight - height) / 2);
+            row.Children.Add(shadow);
+        }
+
+        Border marker = new Border
+        {
+            Tag = markerTag,
+            Width = markerWidth,
+            Height = markerHeight,
+            CornerRadius = new CornerRadius(markerWidth / 2),
+            Background = new SolidColorBrush(Color.FromArgb(255, 255, 255, 255)),
+            IsHitTestVisible = false
+        };
+        Canvas.SetLeft(marker, x - markerWidth / 2);
+        Canvas.SetTop(marker, markerTop);
+        row.Children.Add(marker);
+    }
+
+    /// <summary>下拉框切换副本时，只更新对应文件行的竖条。</summary>
+    private void RestoreRow_PropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(RestoreFileRow.SelectedCopy) || sender is not RestoreFileRow row) return;
+        if (_detailTimelineLayout == null) return;
+        int index = _detailTimelineFileNames.IndexOf(row.FileName);
+        if (index < 0 || index >= FileBarsHost.Children.Count) return;
+        if (FileBarsHost.Children[index] is not Canvas canvas) return;
+        SetSelectionMarker(canvas, row.SelectedCopy?.Time, _detailTimelineNow, _detailTimelineLayout, 84);
+    }
+
+    /// <summary>进入详情页时按当前每个文件的选中副本批量画出竖条。</summary>
+    private void ApplySelectionMarkers()
+    {
+        if (_detailTimelineLayout == null || RestoreRows.ItemsSource is not List<RestoreFileRow> restoreRows) return;
+        foreach (RestoreFileRow row in restoreRows)
+        {
+            int index = _detailTimelineFileNames.IndexOf(row.FileName);
+            if (index < 0 || index >= FileBarsHost.Children.Count) continue;
+            if (FileBarsHost.Children[index] is not Canvas canvas) continue;
+            SetSelectionMarker(canvas, row.SelectedCopy?.Time, _detailTimelineNow, _detailTimelineLayout, 84);
+        }
     }
 
     public void RefreshLocalization()
@@ -562,16 +646,18 @@ public sealed partial class HomePage : Page
                 BackupTimeEntry entry = fileCopies[i];
                 string label = entry.Time.ToString("yyyy-MM-dd HH:mm");
                 if (i == 0) label += " " + LocalizationService.Instance.Get("（最新）");
-                choices.Add(new RestoreCopyChoice { DisplayText = label, BackupFileName = entry.FileName });
+                choices.Add(new RestoreCopyChoice { DisplayText = label, BackupFileName = entry.FileName, Time = entry.Time });
             }
-            rows.Add(new RestoreFileRow
+            RestoreFileRow row = new RestoreFileRow
             {
                 FileName = fileName,
                 SourcePath = file.Path,
                 BackupFolderPath = task.BackupFolderPath,
                 Copies = choices,
                 SelectedCopy = choices[0]
-            });
+            };
+            row.PropertyChanged += RestoreRow_PropertyChanged;
+            rows.Add(row);
         }
         RestoreRows.ItemsSource = rows;
         RestoreEmpty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -1052,17 +1138,22 @@ public sealed partial class HomePage : Page
     {
         FileTimelineLabels.Children.Clear();
         FileBarsHost.Children.Clear();
+        _detailTimelineLayout = null;
+        _detailTimelineFileNames.Clear();
         if (copies.Count == 0) return;
 
         DateTime now = DateTime.Now;
         int spanHours = ComputeSpanHours(copies, now);
         TimelineLayout layout = new TimelineLayout(spanHours, CollectActiveHours(copies, now));
+        _detailTimelineNow = now;
+        _detailTimelineLayout = layout;
         BuildAxis(FileAxisHeader, now, spanHours, layout);
 
         List<List<BackupTimeEntry>> rows = new List<List<BackupTimeEntry>>();
         foreach (SourceFileEntry file in task.Files)
         {
             string fileName = Path.GetFileName(file.Path);
+            _detailTimelineFileNames.Add(fileName);
             rows.Add(copies.Where(c => c.SourceFileName == fileName).ToList());
             Border label = new Border { Height = 84, Margin = new Thickness(0, 0, 12, 8), Padding = new Thickness(12, 0, 0, 0) };
             TextBlock text = new TextBlock
@@ -1077,6 +1168,7 @@ public sealed partial class HomePage : Page
             FileTimelineLabels.Children.Add(label);
         }
         BuildBars(FileBarsHost, rows, now, layout, 84, index => Palette[index % Palette.Length]);
+        ApplySelectionMarkers();
         ScrollToNow(FileTimelineScroller);
     }
 }
