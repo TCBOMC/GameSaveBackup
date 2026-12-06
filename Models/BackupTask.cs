@@ -92,7 +92,7 @@ public class BackupTask : INotifyPropertyChanged
         }
         try
         {
-            BitmapImage image = new BitmapImage();
+            BitmapImage image = new BitmapImage { CreateOptions = BitmapCreateOptions.IgnoreImageCache };
             image.UriSource = new Uri(IconPath);
             IconSource = image;
         }

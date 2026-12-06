@@ -244,8 +244,19 @@ public sealed partial class HomePage : Page
     public HomePage()
     {
         InitializeComponent();
+        App.Instance.TaskChanged += OnTaskChanged;
         GlobalTimelineScroller.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler(Timeline_PointerWheelChanged), true);
         FileTimelineScroller.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler(Timeline_PointerWheelChanged), true);
+        _ = LoadGlobalTimelineAsync();
+    }
+
+    private void OnTaskChanged(BackupTask task)
+    {
+        if (_detailTask == task)
+        {
+            DetailIconBrush.ImageSource = task.IconSource;
+            DetailName.Text = task.Name;
+        }
         _ = LoadGlobalTimelineAsync();
     }
 

@@ -26,6 +26,8 @@ public static class AppEntry
         Directory.CreateDirectory(dataDirectory);
         AppLogger.Configure(Path.Combine(dataDirectory, "backup.log"));
         AppLogger.Write("前端进程启动");
+        int aumidResult = NativeMethods.SetCurrentProcessExplicitAppUserModelID(TaskbarIdentity.AppId);
+        AppLogger.Write("设置 AppUserModelID: " + aumidResult);
         global::WinRT.ComWrappersSupport.InitializeComWrappers();
 
         try

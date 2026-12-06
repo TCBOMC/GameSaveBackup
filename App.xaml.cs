@@ -22,6 +22,10 @@ public partial class App : Application
     public string DataDirectory { get; private set; }
     public string IconsDirectory { get; private set; }
 
+    public event Action<BackupTask> TaskChanged;
+
+    public void NotifyTaskChanged(BackupTask task) => TaskChanged?.Invoke(task);
+
     private readonly IpcClient _client;
     private readonly SemaphoreSlim _saveLock = new SemaphoreSlim(1, 1);
     private readonly DispatcherTimer _watchdog;

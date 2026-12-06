@@ -27,6 +27,7 @@ public sealed partial class TaskEditorWindow : Window
     private string _iconPath;
     private string _defaultBackupFolder;
     private string _lastAutoFolder;
+    private char _originalIconInitial;
 
     public TaskEditorWindow(BackupTask task)
     {
@@ -60,7 +61,8 @@ public sealed partial class TaskEditorWindow : Window
             FolderBox.Text = task.BackupFolderPath ?? string.Empty;
             MaxBackupsBox.Value = task.MaxBackups > 0 ? task.MaxBackups : 60;
             _iconPath = task.IconPath;
-            if (!string.IsNullOrEmpty(_iconPath) && File.Exists(_iconPath)) IconPreviewBrush.ImageSource = new BitmapImage(new Uri(_iconPath));
+            _originalIconInitial = TaskIconGenerator.GetInitial(task.Name);
+            UpdateIconPreview(_iconPath);
             foreach (SourceFileEntry file in task.Files)
             {
                 _files.Add(new SourceFileEntry { Path = file.Path, LastHash = file.LastHash });
@@ -140,6 +142,14 @@ public sealed partial class TaskEditorWindow : Window
         }
     }
 
+    private void UpdateIconPreview(string path)
+    {
+        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+        BitmapImage image = new BitmapImage { CreateOptions = BitmapCreateOptions.IgnoreImageCache };
+        image.UriSource = new Uri(path);
+        IconPreviewBrush.ImageSource = image;
+    }
+
     private void CenterWindow()
     {
         DisplayArea area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary);
@@ -178,7 +188,7 @@ public sealed partial class TaskEditorWindow : Window
                 File.Copy(file.Path, target, true);
             }
             _iconPath = target;
-            IconPreviewBrush.ImageSource = new BitmapImage(new Uri(target));
+            UpdateIconPreview(target);
         }
         catch (Exception ex)
         {
@@ -257,6 +267,14 @@ public sealed partial class TaskEditorWindow : Window
             return;
         }
 
+        bool needsGeneratedIcon = string.IsNullOrEmpty(_iconPath)
+            || (_editing && TaskIconGenerator.IsGenerated(_iconPath) && TaskIconGenerator.GetInitial(name) != _originalIconInitial);
+        if (needsGeneratedIcon)
+        {
+            string existing = TaskIconGenerator.IsGenerated(_iconPath) ? _iconPath : null;
+            _iconPath = TaskIconGenerator.Generate(name, App.Instance.IconsDirectory, existing);
+        }
+
         BackupTask task = _editing ? _task : new BackupTask();
         task.Name = name;
         task.BackupFolderPath = folder;
@@ -274,6 +292,7 @@ public sealed partial class TaskEditorWindow : Window
 
         if (!_editing) App.Instance.Config.Tasks.Add(task);
         await App.Instance.SaveConfigAsync();
+        App.Instance.NotifyTaskChanged(task);
         Close();
     }
 
@@ -293,6 +312,7 @@ public sealed partial class TaskEditorWindow : Window
 
         App.Instance.Config.Tasks.Remove(_task);
         await App.Instance.SaveConfigAsync();
+        App.Instance.NotifyTaskChanged(_task);
         Close();
     }
 

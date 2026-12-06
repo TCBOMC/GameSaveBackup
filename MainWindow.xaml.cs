@@ -202,6 +202,7 @@ public partial class MainWindow : Window
         {
             string iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
             AppWindow.SetIcon(iconPath);
+            TaskbarIdentity.Apply(new IntPtr(unchecked((long)AppWindow.Id.Value)), TaskbarIdentity.AppId, iconPath);
         }
         catch (Exception ex)
         {

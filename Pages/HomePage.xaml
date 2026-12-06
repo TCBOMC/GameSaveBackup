@@ -38,7 +38,7 @@
                                                 <Grid ColumnDefinitions="Auto,*,Auto">
                                                     <Border Grid.Column="0" Width="56" Height="56" CornerRadius="11" Margin="0,0,14,0" VerticalAlignment="Center">
                                                         <Border.Background>
-                                                            <ImageBrush ImageSource="{Binding IconSource}" Stretch="UniformToFill" />
+                                                            <ImageBrush ImageSource="{Binding Task.IconSource}" Stretch="UniformToFill" />
                                                         </Border.Background>
                                                     </Border>
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
