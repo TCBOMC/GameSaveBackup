@@ -139,6 +139,19 @@ public sealed partial class HomePage : Page
             return TotalWidth;
         }
 
+        /// <summary>x→小时数的反向映射，用于点击横条时定位最近副本；折叠区按其端点小时线性反推。</summary>
+        public double XToHour(double x)
+        {
+            foreach ((int startHour, int endHour, double startX, double endX, bool isGap) in _runs)
+            {
+                if (x < endX || x > startX) continue;
+                double spanX = startX - endX;
+                double spanHours = endHour - startHour;
+                return spanX <= 0 || spanHours <= 0 ? startHour : startHour + (startX - x) * spanHours / spanX;
+            }
+            return 0;
+        }
+
         public bool IsGapInterior(int hour)
         {
             foreach ((int startHour, int endHour, double startX, double endX, bool isGap) in _runs)
@@ -384,7 +397,7 @@ public sealed partial class HomePage : Page
         }
     }
 
-    private static void BuildBars(StackPanel host, List<List<BackupTimeEntry>> rows, DateTime now, TimelineLayout layout, double rowHeight, Func<int, Color> colorPicker)
+    private static void BuildBars(StackPanel host, List<List<BackupTimeEntry>> rows, DateTime now, TimelineLayout layout, double rowHeight, Func<int, Color> colorPicker, Action<int, double> barClicked = null)
     {
         host.Children.Clear();
         double totalWidth = layout.TotalWidth;
@@ -418,6 +431,11 @@ public sealed partial class HomePage : Page
                 DateTime from = now.AddHours(-segment.EndHour);
                 DateTime to = now.AddHours(-segment.StartHour);
                 ToolTipService.SetToolTip(bar, from.ToString("yyyy-MM-dd HH:mm") + " ~ " + to.ToString("yyyy-MM-dd HH:mm") + " · " + segment.Count + " " + LocalizationService.Instance.Get("份备份"));
+                if (barClicked != null)
+                {
+                    int rowIndex = index;
+                    bar.Tapped += (s, e) => barClicked(rowIndex, e.GetPosition(row).X);
+                }
                 Canvas.SetLeft(bar, left);
                 Canvas.SetTop(bar, (rowHeight - 32) / 2);
                 row.Children.Add(bar);
@@ -518,6 +536,21 @@ public sealed partial class HomePage : Page
         if (index < 0 || index >= FileBarsHost.Children.Count) return;
         if (FileBarsHost.Children[index] is not Canvas canvas) return;
         SetSelectionMarker(canvas, row.SelectedCopy?.Time, _detailTimelineNow, _detailTimelineLayout, 84);
+    }
+
+    /// <summary>点击文件时间轴横条：定位到该文件时间最接近点击位置的副本并设为选中。</summary>
+    private void FileBar_Clicked(int rowIndex, double clickX)
+    {
+        if (_detailTimelineLayout == null || rowIndex < 0 || rowIndex >= _detailTimelineFileNames.Count) return;
+        if (RestoreRows.ItemsSource is not List<RestoreFileRow> restoreRows) return;
+        string fileName = _detailTimelineFileNames[rowIndex];
+        RestoreFileRow row = restoreRows.FirstOrDefault(r => r.FileName == fileName);
+        if (row == null || row.Copies.Count == 0) return;
+
+        double hours = Math.Max(0, _detailTimelineLayout.XToHour(clickX));
+        DateTime target = _detailTimelineNow.AddHours(-hours);
+        RestoreCopyChoice nearest = row.Copies.OrderBy(c => Math.Abs((c.Time - target).TotalSeconds)).First();
+        row.SelectedCopy = nearest;
     }
 
     /// <summary>进入详情页时按当前每个文件的选中副本批量画出竖条。</summary>
@@ -1167,7 +1200,7 @@ public sealed partial class HomePage : Page
             label.Child = text;
             FileTimelineLabels.Children.Add(label);
         }
-        BuildBars(FileBarsHost, rows, now, layout, 84, index => Palette[index % Palette.Length]);
+        BuildBars(FileBarsHost, rows, now, layout, 84, index => Palette[index % Palette.Length], FileBar_Clicked);
         ApplySelectionMarkers();
         ScrollToNow(FileTimelineScroller);
     }
