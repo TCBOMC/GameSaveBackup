@@ -119,6 +119,16 @@
     <message><source>删除副本</source><translation>コピーを削除</translation></message>
     <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>{0} の {1} を削除しますか？この操作は取り消せません</translation></message>
     <message><source>删除副本失败</source><translation>コピーの削除に失敗しました</translation></message>
+    <message><source>检查更新</source><translation>更新を確認</translation></message>
+    <message><source>启动时自动检查更新说明</source><translation>起動時に GitHub の新しいバージョンをバックグラウンドで静かに確認し、新しいバージョンがある場合のみ通知します</translation></message>
+    <message><source>发现新版本</source><translation>新しいバージョンがあります</translation></message>
+    <message><source>发现新版本说明</source><translation>現在のバージョンは {0}、新しいバージョン {1} が公開されています。今すぐ更新プログラムをダウンロードしてインストールしますか？</translation></message>
+    <message><source>关闭检查更新功能</source><translation>更新の確認をオフにする</translation></message>
+    <message><source>复制下载链接</source><translation>ダウンロードリンクをコピー</translation></message>
+    <message><source>已复制下载链接</source><translation>ダウンロードリンクをコピーしました</translation></message>
+    <message><source>更新</source><translation>更新</translation></message>
+    <message><source>正在下载更新…</source><translation>更新をダウンロードしています…</translation></message>
+    <message><source>下载更新失败</source><translation>更新のダウンロードに失敗しました。接続を確認して再試行するか、ダウンロードリンクをコピーしてください。</translation></message>
 </context>
 <context>
     <name>About</name>

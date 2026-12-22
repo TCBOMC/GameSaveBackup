@@ -69,6 +69,7 @@ public sealed partial class SettingsPage : Page
         }
         if (LanguageCombo.SelectedItem == null && LocalizationService.Instance.Languages.Count > 0) LanguageCombo.SelectedItem = LocalizationService.Instance.Languages.First();
         StartupToggle.IsOn = _settings.StartOnBoot;
+        CheckUpdatesToggle.IsOn = _settings.CheckForUpdates;
         IntervalNumberBox.Value = _settings.BackupIntervalSeconds;
         DefaultFolderBox.Text = _settings.DefaultBackupFolder;
         _loaded = true;
@@ -135,6 +136,13 @@ public sealed partial class SettingsPage : Page
         if (!_loaded) return;
         _settings.StartOnBoot = StartupToggle.IsOn;
         _settings.ApplyStartup();
+        _settings.Save();
+    }
+
+    private void CheckUpdatesToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+        _settings.CheckForUpdates = CheckUpdatesToggle.IsOn;
         _settings.Save();
     }
 

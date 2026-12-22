@@ -52,6 +52,16 @@
     <message><source>删除副本</source><translation>删除副本</translation></message>
     <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</translation></message>
     <message><source>删除副本失败</source><translation>删除副本失败</translation></message>
+    <message><source>检查更新</source><translation>检查更新</translation></message>
+    <message><source>启动时自动检查更新说明</source><translation>启动时在后台静默检查 GitHub 上的新版本，仅在有新版本时提示</translation></message>
+    <message><source>发现新版本</source><translation>发现新版本</translation></message>
+    <message><source>发现新版本说明</source><translation>当前版本 {0}，新版本 {1} 已发布。是否立即下载并安装更新？</translation></message>
+    <message><source>关闭检查更新功能</source><translation>关闭检查更新功能</translation></message>
+    <message><source>复制下载链接</source><translation>复制下载链接</translation></message>
+    <message><source>已复制下载链接</source><translation>已复制下载链接</translation></message>
+    <message><source>更新</source><translation>更新</translation></message>
+    <message><source>正在下载更新…</source><translation>正在下载更新…</translation></message>
+    <message><source>下载更新失败</source><translation>下载更新失败，请检查网络连接后重试，或复制下载链接手动下载。</translation></message>
 </context>
 <context>
     <name>SettingsPage</name>

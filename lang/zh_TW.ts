@@ -119,6 +119,16 @@
     <message><source>删除副本</source><translation>刪除副本</translation></message>
     <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>確定刪除 {0} 的 {1} 副本嗎？此操作不可復原</translation></message>
     <message><source>删除副本失败</source><translation>刪除副本失敗</translation></message>
+    <message><source>检查更新</source><translation>檢查更新</translation></message>
+    <message><source>启动时自动检查更新说明</source><translation>啟動時在背景靜默檢查 GitHub 上的新版本，僅在有新版本時提示</translation></message>
+    <message><source>发现新版本</source><translation>發現新版本</translation></message>
+    <message><source>发现新版本说明</source><translation>目前版本 {0}，新版本 {1} 已發佈。是否立即下載並安裝更新？</translation></message>
+    <message><source>关闭检查更新功能</source><translation>關閉檢查更新功能</translation></message>
+    <message><source>复制下载链接</source><translation>複製下載連結</translation></message>
+    <message><source>已复制下载链接</source><translation>已複製下載連結</translation></message>
+    <message><source>更新</source><translation>更新</translation></message>
+    <message><source>正在下载更新…</source><translation>正在下載更新…</translation></message>
+    <message><source>下载更新失败</source><translation>下載更新失敗，請檢查網路連線後重試，或複製下載連結手動下載。</translation></message>
 </context>
 <context>
     <name>About</name>

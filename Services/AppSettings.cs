@@ -20,6 +20,7 @@ public sealed class AppSettings
     public string NavigationStyle { get; set; } = "Left";
     public string Language { get; set; } = LocalizationService.SystemLanguage;
     public bool StartOnBoot { get; set; }
+    public bool CheckForUpdates { get; set; } = true; // 启动时是否静默检查更新
     public int BackupIntervalSeconds { get; set; } = DefaultBackupIntervalSeconds;
     public string DefaultBackupFolder { get; set; } = BuiltInBackupFolder;
 

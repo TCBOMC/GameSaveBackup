@@ -9,13 +9,15 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <RootNamespace>GameSaveBackup</RootNamespace>
     <AssemblyName>GameSaveBackup</AssemblyName>
+    <Version>1.0.6.0</Version>
     <StartupObject>GameSaveBackup.AppEntry</StartupObject>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <UseWinUI>true</UseWinUI>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <EnableMsixTooling>false</EnableMsixTooling>
+    <!-- unpackaged：WinAppSDK 自包含 + .NET 运行时自包含（安装包内置依赖，目标机器无需预装 .NET） -->
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
-    <SelfContained>false</SelfContained>
+    <SelfContained>true</SelfContained>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
     <DefaultLanguage>zh-CN</DefaultLanguage>

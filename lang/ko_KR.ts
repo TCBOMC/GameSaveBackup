@@ -119,6 +119,16 @@
     <message><source>删除副本</source><translation>사본 삭제</translation></message>
     <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>{0}의 {1}을(를) 삭제하시겠습니까? 이 작업은 취소할 수 없습니다</translation></message>
     <message><source>删除副本失败</source><translation>사본 삭제 실패</translation></message>
+    <message><source>检查更新</source><translation>업데이트 확인</translation></message>
+    <message><source>启动时自动检查更新说明</source><translation>시작 시 GitHub에서 새 버전을 백그라운드로 조용히 확인하고 새 버전이 있을 때만 알립니다</translation></message>
+    <message><source>发现新版本</source><translation>새 버전이 있습니다</translation></message>
+    <message><source>发现新版本说明</source><translation>현재 버전은 {0}이며 새 버전 {1}이(가) 출시되었습니다. 지금 업데이트를 다운로드하고 설치하시겠습니까?</translation></message>
+    <message><source>关闭检查更新功能</source><translation>업데이트 확인 끄기</translation></message>
+    <message><source>复制下载链接</source><translation>다운로드 링크 복사</translation></message>
+    <message><source>已复制下载链接</source><translation>다운로드 링크를 복사했습니다</translation></message>
+    <message><source>更新</source><translation>업데이트</translation></message>
+    <message><source>正在下载更新…</source><translation>업데이트를 다운로드하는 중…</translation></message>
+    <message><source>下载更新失败</source><translation>업데이트를 다운로드하지 못했습니다. 연결을 확인한 뒤 다시 시도하거나 다운로드 링크를 복사하세요.</translation></message>
 </context>
 <context>
     <name>About</name>

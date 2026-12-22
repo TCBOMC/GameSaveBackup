@@ -52,6 +52,16 @@
     <message><source>删除副本</source><translation>Delete copy</translation></message>
     <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>Delete the {1} copy of {0}? This cannot be undone</translation></message>
     <message><source>删除副本失败</source><translation>Failed to delete copy</translation></message>
+    <message><source>检查更新</source><translation>Check for updates</translation></message>
+    <message><source>启动时自动检查更新说明</source><translation>Silently check GitHub for a new version on startup; notify only when one is available</translation></message>
+    <message><source>发现新版本</source><translation>New version available</translation></message>
+    <message><source>发现新版本说明</source><translation>You are running version {0}. Version {1} is available. Download and install the update now?</translation></message>
+    <message><source>关闭检查更新功能</source><translation>Turn off update checks</translation></message>
+    <message><source>复制下载链接</source><translation>Copy download link</translation></message>
+    <message><source>已复制下载链接</source><translation>Download link copied</translation></message>
+    <message><source>更新</source><translation>Update</translation></message>
+    <message><source>正在下载更新…</source><translation>Downloading update…</translation></message>
+    <message><source>下载更新失败</source><translation>Failed to download the update. Check your connection and try again, or copy the download link manually.</translation></message>
 </context>
 <context>
     <name>SettingsPage</name>

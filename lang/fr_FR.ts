@@ -119,6 +119,16 @@
     <message><source>删除副本</source><translation>Supprimer la copie</translation></message>
     <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>Supprimer la copie {1} de {0} ? Cette action est irréversible</translation></message>
     <message><source>删除副本失败</source><translation>Échec de la suppression de la copie</translation></message>
+    <message><source>检查更新</source><translation>Rechercher des mises à jour</translation></message>
+    <message><source>启动时自动检查更新说明</source><translation>Vérifie silencieusement les nouvelles versions sur GitHub au démarrage ; n’avertit que si une version est disponible</translation></message>
+    <message><source>发现新版本</source><translation>Nouvelle version disponible</translation></message>
+    <message><source>发现新版本说明</source><translation>Version actuelle {0}, la version {1} est disponible. Télécharger et installer la mise à jour maintenant ?</translation></message>
+    <message><source>关闭检查更新功能</source><translation>Désactiver la recherche de mises à jour</translation></message>
+    <message><source>复制下载链接</source><translation>Copier le lien de téléchargement</translation></message>
+    <message><source>已复制下载链接</source><translation>Lien de téléchargement copié</translation></message>
+    <message><source>更新</source><translation>Mettre à jour</translation></message>
+    <message><source>正在下载更新…</source><translation>Téléchargement de la mise à jour…</translation></message>
+    <message><source>下载更新失败</source><translation>Échec du téléchargement de la mise à jour. Vérifiez la connexion et réessayez, ou copiez le lien de téléchargement.</translation></message>
 </context>
 <context>
     <name>About</name>

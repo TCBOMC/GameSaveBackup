@@ -1,14 +1,10 @@
 name: Build Installer
 
+# 仅在推送 v* 标签或手动触发时才打包；普通代码提交不触发，也不回写版本号到仓库。
 on:
   push:
-    branches: [main]
     tags:
       - 'v*'
-    paths:
-      - '**'
-      - '!README.md'
-      - '!.version.json'
   workflow_dispatch:
     inputs:
       version_bump:
@@ -21,19 +17,12 @@ on:
           - minor
           - major
 
-env:
-  VERSION_FILE: .version.json
-
 jobs:
   version-manager:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
-      build: ${{ steps.version.outputs.build }}
-      full_version: ${{ steps.version.outputs.full_version }}
-      tag: ${{ steps.version.outputs.tag }}
       release_tag: ${{ steps.version.outputs.release_tag }}
-      app_version: ${{ steps.version.outputs.app_version }}
       checkout_ref: ${{ steps.version.outputs.checkout_ref }}
       publish: ${{ steps.version.outputs.publish }}
     permissions:
@@ -52,31 +41,16 @@ jobs:
           LATEST_TAG=$(git tag --list 'v[0-9]*.[0-9]*' | sort -V | tail -n1)
           if [ -z "$LATEST_TAG" ]; then LATEST_TAG="v0.0.0"; fi
           echo "Latest tag: $LATEST_TAG"
-          LATEST_VERSION=${LATEST_TAG#v}
-
-          if [ ! -f "$VERSION_FILE" ]; then
-            echo "{\"tag\":\"$LATEST_TAG\",\"build\":0}" > "$VERSION_FILE"
-          fi
-          SAVED_TAG=$(jq -r '.tag' "$VERSION_FILE")
-          BUILD=$(jq -r '.build' "$VERSION_FILE")
-          echo "Saved tag: $SAVED_TAG, build: $BUILD"
-
-          TAG="$SAVED_TAG"
-          VERSION="$LATEST_VERSION"
-          RELEASE_TAG=""
-          PUBLISH="false"
-          CHECKOUT_REF="${{ github.sha }}"
 
           if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
             TAG="${{ github.ref_name }}"
             VERSION=${TAG#v}
-            BUILD=0
             RELEASE_TAG="$TAG"
-            PUBLISH="true"
             CHECKOUT_REF="$TAG"
             echo "Tag trigger: $TAG"
 
           elif [ "${{ github.event_name }}" == "workflow_dispatch" ] && [ -n "${{ inputs.version_bump }}" ]; then
+            LATEST_VERSION=${LATEST_TAG#v}
             IFS='.' read -r MAJOR MINOR PATCH <<< "$LATEST_VERSION"
             PATCH=${PATCH:-0}
             case "${{ inputs.version_bump }}" in
@@ -86,62 +60,25 @@ jobs:
             esac
             VERSION="$MAJOR.$MINOR.$PATCH"
             TAG="v$VERSION"
-            BUILD=0
             RELEASE_TAG="$TAG"
-            PUBLISH="true"
+            CHECKOUT_REF="$TAG"
+            if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+              git config user.name "github-actions[bot]"
+              git config user.email "github-actions[bot]@users.noreply.github.com"
+              git tag "$TAG"
+              git push origin "$TAG"
+            fi
             echo "Manual bump: $TAG"
-
-          else
-            if [ "$LATEST_TAG" != "$SAVED_TAG" ]; then
-              TAG="$LATEST_TAG"
-              VERSION=${TAG#v}
-              BUILD=0
-              echo "Adopt new tag: $TAG"
-            else
-              BUILD=$((BUILD + 1))
-              echo "Code update: build $BUILD"
-            fi
-          fi
-
-          echo "{\"tag\":\"$TAG\",\"build\":$BUILD}" > "$VERSION_FILE"
-          FULL_VERSION="$VERSION.$BUILD"
-          APP_VERSION="$VERSION"
-          if [ "$PUBLISH" != "true" ]; then APP_VERSION="$FULL_VERSION"; fi
-
-          if [[ "${{ github.ref }}" == refs/heads/* || "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add "$VERSION_FILE"
-            if ! git diff --cached --quiet; then
-              git commit -m "chore: update version to $FULL_VERSION [skip ci]"
-              git push
-              CHECKOUT_REF=$(git rev-parse HEAD)
-            fi
-          fi
-
-          if [ "${{ github.event_name }}" == "workflow_dispatch" ] && [ -n "$RELEASE_TAG" ]; then
-            if ! git rev-parse -q --verify "refs/tags/$RELEASE_TAG" >/dev/null; then
-              git tag "$RELEASE_TAG"
-              git push origin "$RELEASE_TAG"
-            fi
-            CHECKOUT_REF="$RELEASE_TAG"
           fi
 
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
-          echo "full_version=$FULL_VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
-          echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "checkout_ref=$CHECKOUT_REF" >> "$GITHUB_OUTPUT"
-          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
 
   build-installer:
     needs: version-manager
     runs-on: windows-latest
-    if: |
-      github.event_name != 'push' ||
-      !contains(github.event.head_commit.message, '[skip ci]')
     permissions:
       contents: write
     steps:
@@ -163,16 +100,46 @@ jobs:
       - name: Compile installer
         shell: pwsh
         env:
-          APP_VERSION: ${{ needs.version-manager.outputs.app_version }}
+          APP_VERSION: ${{ needs.version-manager.outputs.version }}
         run: |
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/dMyAppVersion=$env:APP_VERSION" installer\GameSaveBackup.iss
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GameSaveBackup_Setup_${{ needs.version-manager.outputs.app_version }}
+          name: GameSaveBackup_Setup_${{ needs.version-manager.outputs.version }}
           path: installer/Output/GameSaveBackup_Setup_*.exe
           if-no-files-found: error
+
+      - name: Collect release notes
+        id: notes
+        shell: pwsh
+        run: |
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          $nl = [Environment]::NewLine
+          $tag = "${{ needs.version-manager.outputs.release_tag }}"
+          $notes = ""
+          # 优先使用仓库内的更新说明文件 .github/release-notes/<tag>.md，其次使用附注标签的说明文字
+          $notesFile = ".github/release-notes/$tag.md"
+          if (Test-Path $notesFile) {
+            $notes = (Get-Content $notesFile -Raw -Encoding UTF8).Trim()
+          } else {
+            $tagMsg = (git tag -l --format='%(contents)' $tag) -join $nl
+            if ($tagMsg) { $notes = $tagMsg.Trim() }
+          }
+          $hasCustom = -not [string]::IsNullOrWhiteSpace($notes)
+          if ($hasCustom) {
+            $prev = git describe --tags --abbrev=0 "$tag^" 2>$null
+            if ($LASTEXITCODE -eq 0 -and $prev) {
+              $notes += "${nl}${nl}---${nl}**Full Changelog**: https://github.com/${{ github.repository }}/compare/$prev...$tag"
+            }
+          }
+          "has_custom=$($hasCustom.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          if ($hasCustom) {
+            $delim = "EOF_" + [guid]::NewGuid().ToString("N")
+            $out = "body<<$delim${nl}${notes}${nl}${delim}${nl}"
+            [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, $out, [System.Text.UTF8Encoding]::new($false))
+          }
 
       - name: Publish release
         if: needs.version-manager.outputs.publish == 'true'
@@ -181,4 +148,5 @@ jobs:
           tag_name: ${{ needs.version-manager.outputs.release_tag }}
           name: ${{ needs.version-manager.outputs.version }}
           files: installer/Output/GameSaveBackup_Setup_*.exe
-          generate_release_notes: true
+          body: ${{ steps.notes.outputs.body }}
+          generate_release_notes: ${{ steps.notes.outputs.has_custom != 'true' }}

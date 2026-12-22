@@ -92,6 +92,13 @@
                         </StackPanel>
                     </toolkit:SettingsCard>
 
+                    <toolkit:SettingsCard Header="{x:Bind Loc.Get('检查更新')}" Description="{x:Bind Loc.Get('启动时自动检查更新说明')}">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE895;" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <ToggleSwitch x:Name="CheckUpdatesToggle" Toggled="CheckUpdatesToggle_Toggled" />
+                    </toolkit:SettingsCard>
+
                     <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="{x:Bind Loc.Get('关于')}" />
                     <toolkit:SettingsExpander Margin="0,0,0,36" Header="{x:Bind Loc.Get('游戏存档自动备份')}" Description="{x:Bind Copyright}">
                         <toolkit:SettingsExpander.HeaderIcon>

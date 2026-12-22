@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using GameSaveBackup.Models;
 using GameSaveBackup.Pages;
 using GameSaveBackup.Services;
@@ -27,6 +28,7 @@ public partial class MainWindow : Window
     private HomePage _homePage;
     private bool _suppressScopeApply;
     private AutoSuggestBox _searchBox;
+    private bool _updateCheckStarted;
 
     public MainWindow()
     {
@@ -75,6 +77,35 @@ public partial class MainWindow : Window
         AttachHomePage();
         NavView.SelectedItem = HomeItem;
         ApplyTitle();
+        RootGrid.Loaded += RootGrid_Loaded;
+    }
+
+    private async void RootGrid_Loaded(object sender, RoutedEventArgs e)
+    {
+        // 每次启动清理下载目录里的旧安装包（<= 当前版本全删，> 当前版本只留版本号最高的一个）
+        UpdateService.CleanupDownloadedInstallers();
+        if (_updateCheckStarted) return;
+        _updateCheckStarted = true;
+        await CheckForUpdatesOnStartupAsync();
+    }
+
+    /// <summary>启动时静默检查更新：无更新或连接失败不提示，有新版本才弹窗。</summary>
+    private async Task CheckForUpdatesOnStartupAsync()
+    {
+        try
+        {
+            if (!AppSettings.Load().CheckForUpdates) return;
+            UpdateInfo info = await UpdateService.CheckForUpdateAsync();
+            if (info == null) return;
+            // 检查期间用户可能在设置里关闭了检查更新
+            if (!AppSettings.Load().CheckForUpdates) return;
+            if (RootGrid.XamlRoot == null) return;
+            await UpdateDialog.ShowAsync(RootGrid.XamlRoot, RootGrid.ActualTheme, info);
+        }
+        catch
+        {
+            // 更新检查的任何异常都不应影响正常启动
+        }
     }
 
     private void ApplyTitle()

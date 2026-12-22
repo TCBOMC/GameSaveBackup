@@ -119,6 +119,16 @@
     <message><source>删除副本</source><translation>Kopie löschen</translation></message>
     <message><source>确定删除 {0} 的 {1} 副本吗？此操作不可撤销</source><translation>Die {1}-Kopie von {0} löschen? Dies kann nicht rückgängig gemacht werden</translation></message>
     <message><source>删除副本失败</source><translation>Kopie konnte nicht gelöscht werden</translation></message>
+    <message><source>检查更新</source><translation>Auf Updates prüfen</translation></message>
+    <message><source>启动时自动检查更新说明</source><translation>Beim Start im Hintergrund still auf eine neue Version auf GitHub prüfen; nur bei neuer Version hinweisen</translation></message>
+    <message><source>发现新版本</source><translation>Neue Version verfügbar</translation></message>
+    <message><source>发现新版本说明</source><translation>Aktuelle Version {0}, neue Version {1} ist verfügbar. Update jetzt herunterladen und installieren?</translation></message>
+    <message><source>关闭检查更新功能</source><translation>Update-Prüfung deaktivieren</translation></message>
+    <message><source>复制下载链接</source><translation>Download-Link kopieren</translation></message>
+    <message><source>已复制下载链接</source><translation>Download-Link kopiert</translation></message>
+    <message><source>更新</source><translation>Aktualisieren</translation></message>
+    <message><source>正在下载更新…</source><translation>Update wird heruntergeladen…</translation></message>
+    <message><source>下载更新失败</source><translation>Download des Updates fehlgeschlagen. Verbindung prüfen und erneut versuchen oder den Download-Link manuell kopieren.</translation></message>
 </context>
 <context>
     <name>About</name>
